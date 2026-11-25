@@ -227,7 +227,9 @@ class Events extends Component
                 'iCalendarSequence' => 1,
             ],
             [
-                'iCalendarSequence' => new Expression('[[iCalendarSequence]] + 1'),
+                // Qualified with the table name because on PostgreSQL a bare column is ambiguous between
+                // the existing row and the proposed one (EXCLUDED)
+                'iCalendarSequence' => new Expression(Table::METADATA.'.[[iCalendarSequence]] + 1'),
             ]
         );
 

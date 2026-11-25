@@ -12,8 +12,16 @@ concurrency:
 
 jobs:
   check:
-    name: Lint & test
+    name: Lint & test (${{ matrix.dependencies }})
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # locked: the versions in composer.lock, which the demo uses
+        # lowest: the oldest Craft (and Commerce) that composer.json allows, to
+        # catch use of APIs newer than the plugin's minimum requirement
+        dependencies: [locked, lowest]
 
     steps:
       - uses: actions/checkout@v7
@@ -32,7 +40,15 @@ jobs:
           restore-keys: composer-
 
       - id: install
-        run: composer install --ignore-platform-reqs --no-interaction --no-progress --prefer-dist
+        run: |
+          composer install --ignore-platform-reqs --no-interaction --no-progress --prefer-dist
+          if [ "${{ matrix.dependencies }}" = lowest ]; then
+            # Older Craft versions have security advisories, which Composer
+            # refuses to install by default. That's fine here, as nothing is deployed.
+            composer config --global policy.advisories.block false
+            composer update craftcms/cms craftcms/commerce --with-all-dependencies --prefer-lowest --prefer-stable \
+              --ignore-platform-reqs --no-interaction --no-progress --prefer-dist
+          fi
 
       - name: PHPStan
         run: composer phpstan -- --no-progress --error-format=github

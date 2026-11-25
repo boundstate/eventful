@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "craft-demo": {
+      "type": "stdio",
+      "command": "ddev",
+      "args": [
+        "exec",
+        "php",
+        "demo/craft",
+        "mcp/serve",
+        "--user=${CRAFT_MCP_USER:-1}"
+      ]
+    }
+  }
+}

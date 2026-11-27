@@ -9,6 +9,16 @@ function torontoDate(string $date): DateTime
     return new DateTime($date, new DateTimeZone('America/Toronto'));
 }
 
+/**
+ * Formats a date with ICU directly, for expectations that depend on locale data that changes between ICU versions
+ * (e.g. Korean "AM" was "오전" before ICU 78).
+ */
+function icuFormat(string $locale, string $pattern, DateTimeInterface $date): string
+{
+    return (string) (new IntlDateFormatter($locale, IntlDateFormatter::NONE, IntlDateFormatter::NONE, $date->getTimezone(), null, $pattern))
+        ->format($date);
+}
+
 function timezoneOption(array $options, string $timezone): array
 {
     return array_values(array_filter($options, fn (array $option): bool => $option['value'] === $timezone))[0];
@@ -186,7 +196,11 @@ describe('formatting in other locales', function () {
     })->with([
         'en-CA' => ['en-CA', ['10:00–11:30 a.m.', '11:30 a.m.–1:00 p.m.', 'Mar 5–8, 2026']],
         'de' => ['de', ['10:00–11:30 Uhr', '11:30–13:00 Uhr', '5.–8. März 2026']],
-        'ko' => ['ko', ['오전 10:00~11:30', '오전 11:30 ~ 오후 1:00', '2026년 3월 5일~8일']],
+        'ko' => ['ko', [
+            icuFormat('ko', 'a', torontoDate('2026-03-05 10:00')).' 10:00~11:30',
+            icuFormat('ko', 'a', torontoDate('2026-03-05 10:00')).' 11:30 ~ '.icuFormat('ko', 'a', torontoDate('2026-03-05 13:00')).' 1:00',
+            '2026년 3월 5일~8일',
+        ]],
     ]);
 
     it('falls back to the patterns of parent locales', function () {
@@ -266,12 +280,15 @@ describe('timezoneOptions', function () {
     });
 
     it('labels UTC as is', function () {
+        // "GMT" before ICU 78, "GMT+0" since
+        $offset = icuFormat('en-US', 'O', new DateTime('now', new DateTimeZone('UTC')));
+
         expect(timezoneOption(DateHelper::timezoneOptions(), 'UTC'))->toMatchArray([
             'label' => 'UTC',
             'data' => [
                 'city' => 'UTC',
-                'hint' => 'GMT',
-                'keywords' => 'Coordinated Universal Time UTC GMT +00:00 GMT+0 UTC+0',
+                'hint' => $offset,
+                'keywords' => implode(' ', array_unique(['Coordinated Universal Time', 'UTC', $offset, '+00:00', 'GMT+0', 'UTC+0'])),
             ],
         ]);
     });

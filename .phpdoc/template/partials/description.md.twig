@@ -14,7 +14,8 @@
     {%- set description = description | replace({ (key): _self.inlineLinkTag(tag) }) -%}
   {%- endfor -%}
 
-  {{~ description }}
+  {# the body template escapes `%` (e.g. in `{% paginate %}`) as `%%` for sprintf #}
+  {{~ node.description.bodyTemplate is defined ? description | replace({ '%%': '%' }) : description }}
 {% endif %}
 
 {{ include('partials/tags.md.twig', { tags: constant.tags }) }}

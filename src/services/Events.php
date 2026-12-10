@@ -3,6 +3,7 @@
 namespace boundstate\eventful\services;
 
 use boundstate\eventful\base\EventType;
+use boundstate\eventful\db\OccurrenceQuery;
 use boundstate\eventful\db\Table;
 use boundstate\eventful\enums\Color;
 use boundstate\eventful\Eventful;
@@ -192,6 +193,25 @@ class Events extends Component
             fn (ElementQuery $query): array => $query->all(),
             $this->getEventQueries($date, $extraQueryParams, $sourceKeys, $user),
         );
+    }
+
+    /**
+     * Returns a query for the occurrences of the events of every source (or the given sources),
+     * sorted together.
+     *
+     * @param  string[]|null  $sourceKeys
+     * @param  User|null  $user  only query events the user can access
+     *
+     * @see getEventQueries()
+     */
+    public function getOccurrenceQuery(?array $sourceKeys = null, ?User $user = null): OccurrenceQuery
+    {
+        $elementQueries = [];
+        foreach ($this->getEventQueries(sourceKeys: $sourceKeys, user: $user) as $key => $query) {
+            $elementQueries[] = [$query, $this->findSourceByKey($key)->type->dateFieldHandle];
+        }
+
+        return new OccurrenceQuery(['elementQueries' => $elementQueries]);
     }
 
     /**

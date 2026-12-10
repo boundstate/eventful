@@ -3,5 +3,21 @@
 # @param $text string The text to escape
 #}
 {% macro escapeMd(text) -%}
-  {{- text | replace({'|':'\\|'}) | raw -}}
+  {{- _self.inlineTags(text) | replace({'|':'\\|'}) | raw -}}
+{%- endmacro %}
+
+{#
+# Render the inline `{@link ...}` tags that phpDocumentor leaves in summaries and argument
+# descriptions as code (they're only parsed in descriptions)
+# @param $text string The text to render
+#}
+{% macro inlineTags(text) -%}
+  {%- autoescape false -%}
+  {%- set parts = (text ~ '') | split('{@link ') -%}
+  {{- parts | first -}}
+  {%- for part in parts | slice(1) -%}
+    {%- set tag = part | split('}', 2) -%}
+    {{- '`' ~ tag[0] | trim ~ '`' ~ (tag[1] ?? '') -}}
+  {%- endfor -%}
+  {%- endautoescape -%}
 {%- endmacro %}

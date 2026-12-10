@@ -1,0 +1,40 @@
+{# Upcoming workshops, a page at a time #}
+{% paginate craft.products()
+    .type('workshops')
+    .findOccurrences()
+    .to('+3 months')
+    .limit(5) as pageInfo, occurrences %}
+
+<h1>Upcoming workshops</h1>
+<ul>
+  {% for occurrence in occurrences %}
+    <li>
+      <a href="{{ occurrence.element.url }}">{{ occurrence.element.title }}</a>:
+      {{ occurrence|eventDate }}
+    </li>
+  {% endfor %}
+</ul>
+<p>
+  Page {{ pageInfo.currentPage }} of {{ pageInfo.totalPages }} ({{ pageInfo.total }} occurrences)
+  {% if pageInfo.prevUrl %}<a href="{{ pageInfo.prevUrl }}">Previous</a>{% endif %}
+  {% if pageInfo.nextUrl %}<a href="{{ pageInfo.nextUrl }}">Next</a>{% endif %}
+</p>
+
+{# Everything on the control panel calendar this month (entries and products), grouped by day #}
+{% set monthStart = date('first day of this month midnight') %}
+{% set monthEnd = monthStart|date_modify('+1 month -1 second') %}
+{% set occurrencesByDay = craft.eventful
+    .occurrences()
+    .from(monthStart)
+    .to(monthEnd)
+    .all()|group(o => o.start|date('Y-m-d')) %}
+
+<h2>{{ monthStart|date('F Y') }}</h2>
+{% for day, dayOccurrences in occurrencesByDay %}
+  <h3>{{ day|date('l, F j') }}</h3>
+  <ul>
+    {% for occurrence in dayOccurrences %}
+      <li>{{ occurrence.element.title }} ({{ occurrence.element.className|split('\\')|last }}): {{ occurrence|eventDate }}</li>
+    {% endfor %}
+  </ul>
+{% endfor %}

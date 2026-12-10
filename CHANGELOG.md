@@ -1,5 +1,21 @@
 # Release notes
 
+## 2.3.0 - 2026-12-10
+### Features
+
+* add `onePerEvent` to occurrence queries, to list each event once at its next date ([f93687f](https://github.com/boundstate/eventful/commit/f93687ff111cd7ced25a9b4cf5ccf6540eaf267a))
+* query event occurrences ([d268284](https://github.com/boundstate/eventful/commit/d268284b3421cb45cf1e57957d9351b01752d90d)), closes [#2](https://github.com/boundstate/eventful/issues/2)
+* support Craft's MCP server in the event date field (requires Craft 5.12.1) ([5091d75](https://github.com/boundstate/eventful/commit/5091d7582747305a463f1308fc94e520bcab2e6d))
+
+### Bug Fixes
+
+* load the control panel calendar when a Commerce product type has an event date field ([6710d36](https://github.com/boundstate/eventful/commit/6710d36c9bebf7b8f213bc20b5f83199122ed4b2))
+* make default calendar colors more distinct and legible, deprecating ones no longer used ([6542e9a](https://github.com/boundstate/eventful/commit/6542e9ab59b3951d2506d8cde23b3b063be3a006))
+* read event dates without a time as that day in the event's timezone ([a171e1a](https://github.com/boundstate/eventful/commit/a171e1ae274d3ff5020b8e6c6cf15ea7e8f3ec50))
+* return every occurrence in a range, not just the first 732 ([2ffd54f](https://github.com/boundstate/eventful/commit/2ffd54f8a2ff79defb3d468546b1e16efe82711a))
+* saving, deleting or restoring an event no longer fails on PostgreSQL ([7039032](https://github.com/boundstate/eventful/commit/703903218da979a15c3c25c028231452c5e833ca))
+* support ':notempty:' and '>= now' on event date fields; read date strings in system time zone ([2d48d45](https://github.com/boundstate/eventful/commit/2d48d454ef2812601507c005319d05dc889982bb))
+
 ## 2.2.0 - 2026-10-20
 ### Features
 

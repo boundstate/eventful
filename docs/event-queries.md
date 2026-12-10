@@ -121,12 +121,13 @@ then set these occurrence criteria with methods like `.to('+3 months')`.
 The occurrence query sets the event date field's `inRange` criteria itself, so use `from` and `to` instead
 (setting both throws an error).
 
-| Criteria            | Description                                                                                          |
-| ------------------- | ---------------------------------------------------------------------------------------------------- |
-| `from`              | Occurrences in progress or starting at or after this date are included (default `'now'`)             |
-| `to`                | Occurrences starting at or before this date are included (required, since events can repeat forever) |
-| `includeInProgress` | Whether to include occurrences that started before `from` but haven't ended (default `true`)         |
-| `field`             | The handle of the event date field, if the elements have more than one                               |
+| Criteria            | Description                                                                                                                 |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `from`              | Occurrences in progress or starting at or after this date are included (default `'now'`)                                    |
+| `to`                | Occurrences starting at or before this date are included (required, since events can repeat forever, except as noted below) |
+| `includeInProgress` | Whether to include occurrences that started before `from` but haven't ended (default `true`)                                |
+| `field`             | The handle of the event date field, if the elements have more than one                                                      |
+| `onePerEvent`       | Whether to include only the first occurrence of each event, in the query's order (default `false`)                          |
 
 So to list only upcoming occurrences, and not those already in progress, set `includeInProgress: false`.
 In-progress occurrences are included by default so that long events, like an exhibition or a festival, stay listed
@@ -154,6 +155,34 @@ but will stay the same if occurrences can be rescheduled in future:
 ```twig
 <a href="{{ url(occurrence.element.url, { occurrence: occurrence.recurrenceId|atom }) }}">
 ```
+
+### One occurrence per event
+
+To list each event only once, at its next date (e.g. a few upcoming events on a home page), set `onePerEvent`:
+
+```twig
+{% set occurrences = craft.entries()
+    .section('meetings')
+    .findOccurrences({ onePerEvent: true })
+    .limit(3)
+    .all() %}
+```
+
+That way, a weekly event doesn't fill the list. An occurrence in progress counts as the event's next one,
+unless `includeInProgress` is `false`. `to` is optional here, since there's only one occurrence per event to find.
+
+The query's order decides which occurrence is included: sorted in descending order (e.g. `.orderBy({ start: SORT_DESC })`),
+it's each event's latest occurrence in the range instead, so `to` is required. For example, to list recent events:
+
+```twig
+{% set occurrences = craft.entries()
+    .section('meetings')
+    .findOccurrences({ from: '-1 month', to: 'now', includeInProgress: false, onePerEvent: true })
+    .orderBy({ start: SORT_DESC })
+    .all() %}
+```
+
+`count()` and pagination count the events with an occurrence in the range.
 
 ### Pagination
 

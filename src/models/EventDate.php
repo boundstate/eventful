@@ -455,26 +455,87 @@ class EventDate extends Model
         $end = DateTimeImmutable::createFromInterface($end);
 
         if ($this->rule) {
-            // constraints only test the start, but every occurrence has the same duration,
-            // so an occurrence ends after the range starts if it starts after that minus the duration
-            $after = $includeInProgress ? $start->sub($this->getDuration()) : $start;
             // the range stops the rule, so return every occurrence in it, not just the default limit
-            $occurrences = $this->toOccurrences(
-                ArrayTransformer::getRecurrences($this->rule, null, new BetweenConstraint($after, $end, true)),
-            );
+            $occurrences = $this->toOccurrences(ArrayTransformer::getRecurrences(
+                $this->rule,
+                null,
+                new BetweenConstraint($this->getRangeConstraintStart($start, $includeInProgress), $end, true),
+            ));
         } else {
             // event does not repeat
             $occurrences = $this->getOccurrences();
         }
 
-        // the constraint isn't used when the event doesn't repeat, and keeps an occurrence
-        // in progress that ends exactly when the range starts
         return new RecurrenceCollection(array_values(array_filter(
             $occurrences->toArray(),
-            fn (Occurrence $occurrence): bool => $occurrence->getStart() <= $end && (
-                $occurrence->getStart() >= $start || ($includeInProgress && $occurrence->getEnd() > $start)
-            ),
+            fn (Occurrence $occurrence): bool => $this->isInRange($occurrence, $start, $end, $includeInProgress),
         )));
+    }
+
+    /**
+     * Returns the first occurrence that {@link getOccurrencesInRange()} would return,
+     * without generating the others, so the range can be left open (`$end` null).
+     */
+    public function getFirstOccurrenceInRange(
+        DateTimeInterface $start,
+        ?DateTimeInterface $end = null,
+        bool $includeInProgress = false,
+    ): ?Occurrence {
+        if (! $this->start instanceof DateTime) {
+            return null;
+        }
+
+        $start = DateTimeImmutable::createFromInterface($start);
+        $end = $end instanceof DateTimeInterface ? DateTimeImmutable::createFromInterface($end) : null;
+
+        if ($this->rule) {
+            // the constraint can let through an occurrence that ends exactly when the range starts,
+            // but every occurrence has the same duration, so the one after it is then in the range
+            $occurrences = $this->toOccurrences(ArrayTransformer::getRecurrences(
+                $this->rule,
+                2,
+                new AfterConstraint($this->getRangeConstraintStart($start, $includeInProgress), true),
+            ));
+        } else {
+            // event does not repeat
+            $occurrences = $this->getOccurrences();
+        }
+
+        foreach ($occurrences as $occurrence) {
+            if ($this->isInRange($occurrence, $start, $end, $includeInProgress)) {
+                return $occurrence;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Returns the earliest start of an occurrence in a range starting at `$start`, for a constraint,
+     * since constraints only test the start.
+     */
+    private function getRangeConstraintStart(DateTimeImmutable $start, bool $includeInProgress): DateTimeImmutable
+    {
+        // every occurrence has the same duration, so an occurrence ends after the range starts
+        // if it starts after that minus the duration
+        return $includeInProgress ? $start->sub($this->getDuration()) : $start;
+    }
+
+    /**
+     * Returns whether an occurrence starts in the range (with no end if `$end` is null),
+     * or with `$includeInProgress`, started before the range and ends after its start.
+     *
+     * An occurrence in progress that ends exactly when the range starts isn't in it.
+     */
+    private function isInRange(
+        Occurrence $occurrence,
+        DateTimeImmutable $start,
+        ?DateTimeImmutable $end,
+        bool $includeInProgress,
+    ): bool {
+        return (! $end instanceof DateTimeImmutable || $occurrence->getStart() <= $end) && (
+            $occurrence->getStart() >= $start || ($includeInProgress && $occurrence->getEnd() > $start)
+        );
     }
 
     public function getFirstStartDate(): ?DateTime

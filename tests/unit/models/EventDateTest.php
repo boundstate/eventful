@@ -764,3 +764,79 @@ describe('isPast', function () {
             ->toBeFalse();
     });
 });
+
+describe('getFirstOccurrenceInRange', function () {
+    it('returns the first occurrence in the range, optionally including one in progress', function (bool $includeInProgress, string $expected) {
+        $occurrence = dailyEventDate()->getFirstOccurrenceInRange(
+            new DateTime('2026-03-03 11:00', new DateTimeZone('UTC')),
+            new DateTime('2026-03-05 10:00', new DateTimeZone('UTC')),
+            $includeInProgress,
+        );
+
+        expect($occurrence)->toBeInstanceOf(Occurrence::class)
+            ->and(startsOf([$occurrence]))->toBe([$expected]);
+    })->with([
+        'excluding in progress' => [false, '2026-03-04 10:00'],
+        'including in progress' => [true, '2026-03-03 10:00'],
+    ]);
+
+    it('skips an occurrence that ends when the range starts', function (bool $includeInProgress) {
+        $occurrence = dailyEventDate()->getFirstOccurrenceInRange(
+            new DateTime('2026-03-03 12:00', new DateTimeZone('UTC')),
+            includeInProgress: $includeInProgress,
+        );
+
+        expect(startsOf([$occurrence]))->toBe(['2026-03-04 10:00']);
+    })->with([
+        'excluding in progress' => [false],
+        'including in progress' => [true],
+    ]);
+
+    it('returns null when no occurrence is in the range', function (string $start, ?string $end) {
+        $utc = new DateTimeZone('UTC');
+
+        expect(dailyEventDate()->getFirstOccurrenceInRange(
+            new DateTime($start, $utc),
+            $end ? new DateTime($end, $utc) : null,
+        ))->toBeNull();
+    })->with([
+        'before the next occurrence' => ['2026-03-03 11:00', '2026-03-03 23:00'],
+        'after the last occurrence' => ['2026-03-11 00:00', null],
+    ]);
+
+    it('returns an event that does not repeat if it is in the range', function (string $start, bool $includeInProgress, bool $expected) {
+        $eventDate = new EventDate([
+            'start' => '2026-03-03 10:00:00',
+            'end' => '2026-03-03 12:00:00',
+            'timezone' => 'UTC',
+        ]);
+
+        $occurrence = $eventDate->getFirstOccurrenceInRange(
+            new DateTime($start, new DateTimeZone('UTC')),
+            includeInProgress: $includeInProgress,
+        );
+
+        expect($occurrence?->getStart()?->format('Y-m-d H:i'))->toBe($expected ? '2026-03-03 10:00' : null);
+    })->with([
+        'upcoming' => ['2026-03-03 09:00', false, true],
+        'in progress' => ['2026-03-03 11:00', false, false],
+        'in progress, including in progress' => ['2026-03-03 11:00', true, true],
+        'past, including in progress' => ['2026-03-03 12:00', true, false],
+    ]);
+
+    it('returns an occurrence after more past occurrences than the virtual limit', function () {
+        $occurrence = dailyEventDate(['count' => 1000])->getFirstOccurrenceInRange(
+            new DateTime('2028-05-10 11:00', new DateTimeZone('UTC')),
+            includeInProgress: true,
+        );
+
+        expect(startsOf([$occurrence]))->toBe(['2028-05-10 10:00']);
+    });
+
+    it('returns the next occurrence of an event that repeats forever', function () {
+        $occurrence = dailyEventDate(['ends' => null, 'count' => null, 'allowNeverEnding' => true])
+            ->getFirstOccurrenceInRange(new DateTime('2046-03-03 11:00', new DateTimeZone('UTC')));
+
+        expect(startsOf([$occurrence]))->toBe(['2046-03-04 10:00']);
+    });
+});

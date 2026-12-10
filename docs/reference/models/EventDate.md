@@ -264,6 +264,22 @@ public getOccurrencesInRange(DateTimeInterface $start, DateTimeInterface $end, b
 | `$includeInProgress` | <span class="code">bool</span>                                                                                                                   |     |
 | **return**           | <span class="code">\Recurr\RecurrenceCollection&lt;array-key,[Occurrence](Occurrence.md '\\boundstate\\eventful\\models\\Occurrence')&gt;</span> |     |
 
+### getFirstOccurrenceInRange
+
+Returns the first occurrence that `getOccurrencesInRange()` would return,
+without generating the others, so the range can be left open (`$end` null).
+
+```php
+public getFirstOccurrenceInRange(DateTimeInterface $start, ?DateTimeInterface $end = null, bool $includeInProgress = false): ?Occurrence
+```
+
+|                      |                                                                                                     |     |
+| -------------------- | --------------------------------------------------------------------------------------------------- | --- |
+| `$start`             | <span class="code">DateTimeInterface</span>                                                         |     |
+| `$end`               | <span class="code">?DateTimeInterface</span>                                                        |     |
+| `$includeInProgress` | <span class="code">bool</span>                                                                      |     |
+| **return**           | <span class="code">?[Occurrence](Occurrence.md '\\boundstate\\eventful\\models\\Occurrence')</span> |     |
+
 ### getFirstStartDate
 
 ```php

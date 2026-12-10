@@ -205,15 +205,18 @@ class EventDate extends Field implements InputSchemaFieldInterface, McpOutputFie
             if ($start instanceof DateTime) {
                 $start = $start->format(DateTime::ATOM);
             }
-            $end = $value['inRange'][1];
+            // a null end leaves the range open, for events that start any time after its start
+            $end = $value['inRange'][1] ?? null;
             if ($end instanceof DateTime) {
                 $end = $end->format(DateTime::ATOM);
             }
 
-            $conditions[] = Db::parseDateParam(
-                static::valueSql($instances, 'firstStart'),
-                "<= $end",
-            );
+            if ($end !== null) {
+                $conditions[] = Db::parseDateParam(
+                    static::valueSql($instances, 'firstStart'),
+                    "<= $end",
+                );
+            }
             $conditions[] = Db::parseDateParam(
                 static::valueSql($instances, 'lastEnd'),
                 ['or', ">= $start", ':empty:'],

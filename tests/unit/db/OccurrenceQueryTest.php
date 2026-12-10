@@ -28,7 +28,7 @@ function occurrenceQuery(array $events, array $config = []): OccurrenceQuery
 
         public int $findCount = 0;
 
-        protected function findEvents(ElementQueryInterface $elementQuery, string $handle, DateTime $from, DateTime $to): array
+        protected function findEvents(ElementQueryInterface $elementQuery, string $handle, DateTime $from, ?DateTime $to): array
         {
             $this->findCount++;
 
@@ -231,6 +231,74 @@ it('finds events again when the range changes', function () use ($range): void {
 
     expect($query->count())->toBe(2)
         ->and($query->findCount)->toBe(2);
+});
+
+describe('onePerEvent', function () use ($range): void {
+    $events = fn (): array => [
+        'Trivia' => trivia(),
+        'Concert' => oneOff('2026-03-12 20:00:00'),
+        'Past' => oneOff('2026-02-12 20:00:00'),
+    ];
+
+    it('returns the next occurrence of each event', function () use ($events, $range): void {
+        $query = occurrenceQuery($events(), $range)->onePerEvent();
+
+        expect(describeOccurrences($query->all()))->toBe([
+            'Trivia 2026-03-03 19:00',
+            'Concert 2026-03-12 20:00',
+        ])
+            ->and($query->count())->toBe(2);
+    });
+
+    it('returns the latest occurrence of each event when sorted in descending order', function () use ($events, $range): void {
+        $query = occurrenceQuery($events(), $range)->onePerEvent()->orderBy(['start' => SORT_DESC]);
+
+        expect(describeOccurrences($query->all()))->toBe([
+            'Trivia 2026-03-31 19:00',
+            'Concert 2026-03-12 20:00',
+        ]);
+    });
+
+    it('returns an occurrence in progress as the next', function (bool $includeInProgress, array $expected): void {
+        $query = occurrenceQuery([
+            'Conference' => oneOff('2026-02-27 09:00:00', '+5 days'),
+            'Trivia' => trivia(),
+        ], ['from' => '2026-03-03 20:00:00', 'to' => '2026-03-10 23:59:59'])
+            ->onePerEvent()
+            ->includeInProgress($includeInProgress);
+
+        expect(describeOccurrences($query->all()))->toBe($expected);
+    })->with([
+        'including in progress' => [true, ['Conference 2026-02-27 09:00', 'Trivia 2026-03-03 19:00']],
+        'excluding in progress' => [false, ['Trivia 2026-03-10 19:00']],
+    ]);
+
+    it('does not require a `to` date', function (): void {
+        $query = occurrenceQuery([
+            'Trivia' => trivia(),
+            'Concert' => oneOff('2046-03-12 20:00:00'),
+        ], ['from' => '2046-03-01 00:00:00'])->onePerEvent();
+
+        expect(describeOccurrences($query->all()))->toBe([
+            'Trivia 2046-03-06 19:00',
+            'Concert 2046-03-12 20:00',
+        ]);
+    });
+
+    it('requires a `to` date when sorted in descending order', function (): void {
+        occurrenceQuery(['Trivia' => trivia()])->onePerEvent()->orderBy(['start' => SORT_DESC])->count();
+    })->throws(InvalidConfigException::class, 'require a `to` date');
+
+    it('finds the occurrences again when the order changes', function () use ($events, $range): void {
+        $query = occurrenceQuery($events(), $range)->onePerEvent();
+        $query->all();
+        $query->orderBy(['start' => SORT_DESC]);
+
+        expect(describeOccurrences($query->all()))->toBe([
+            'Trivia 2026-03-31 19:00',
+            'Concert 2026-03-12 20:00',
+        ]);
+    });
 });
 
 it('cannot be filtered with where()', function () use ($range): void {

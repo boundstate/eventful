@@ -27,6 +27,15 @@ use yii\db\QueryTrait;
  *     .findOccurrences()
  *     .to('+3 months') %}
  * ```
+ *
+ * Or to list only the next occurrence of each event (e.g. a few upcoming events on a home page):
+ *
+ * ```twig
+ * {% set occurrences = craft.entries()
+ *     .section('events')
+ *     .findOccurrences({onePerEvent: true})
+ *     .limit(3) %}
+ * ```
  */
 class OccurrenceQuery extends BaseObject implements QueryInterface
 {
@@ -38,7 +47,9 @@ class OccurrenceQuery extends BaseObject implements QueryInterface
     public mixed $from = 'now';
 
     /**
-     * Occurrences starting at or before this date are returned. Required, since events can repeat forever.
+     * Occurrences starting at or before this date are returned.
+     * Required, since events can repeat forever, unless {@link $onePerEvent} is set and the occurrences
+     * are sorted in ascending order.
      */
     public mixed $to = null;
 
@@ -52,6 +63,13 @@ class OccurrenceQuery extends BaseObject implements QueryInterface
      * The handle of the event date field, if the elements have more than one
      */
     public ?string $field = null;
+
+    /**
+     * Whether to return only one occurrence of each event: the first in the range in the query's order.
+     * So the next occurrence of each event when sorted by ascending start (the default),
+     * or the latest when sorted in descending order.
+     */
+    public bool $onePerEvent = false;
 
     /**
      * The queries for the events, and the handles of their event date fields (`null` to use {@link $field},
@@ -96,6 +114,13 @@ class OccurrenceQuery extends BaseObject implements QueryInterface
         return $this;
     }
 
+    public function onePerEvent(bool $value = true): static
+    {
+        $this->onePerEvent = $value;
+
+        return $this;
+    }
+
     /**
      * @return Occurrence[]
      */
@@ -121,6 +146,7 @@ class OccurrenceQuery extends BaseObject implements QueryInterface
 
     /**
      * Returns the number of occurrences, ignoring `limit` and `offset`.
+     * With {@link $onePerEvent}, that's the number of events with an occurrence in the range.
      */
     public function count($q = '*', $db = null): int
     {
@@ -163,7 +189,7 @@ class OccurrenceQuery extends BaseObject implements QueryInterface
      *
      * @internal
      */
-    protected function findEvents(ElementQueryInterface $elementQuery, string $handle, DateTime $from, DateTime $to): array
+    protected function findEvents(ElementQueryInterface $elementQuery, string $handle, DateTime $from, ?DateTime $to): array
     {
         $query = clone $elementQuery;
 
@@ -193,8 +219,11 @@ class OccurrenceQuery extends BaseObject implements QueryInterface
      */
     private function getOccurrences(): array
     {
+        // the order only decides which occurrences are returned when there's one per event
+        $latestPerEvent = $this->onePerEvent && $this->isDescending();
+
         // compare the unparsed values, so relative dates like `now` don't change between calls
-        $key = [$this->from, $this->to, $this->includeInProgress, $this->field];
+        $key = [$this->from, $this->to, $this->includeInProgress, $this->field, $this->onePerEvent, $latestPerEvent];
         if ($this->_occurrences !== null && $this->_occurrencesKey == $key) {
             return $this->_occurrences;
         }
@@ -204,21 +233,27 @@ class OccurrenceQuery extends BaseObject implements QueryInterface
             throw new InvalidConfigException('Occurrence queries require a valid `from` date.');
         }
 
-        if ($this->to === null) {
-            throw new InvalidConfigException('Occurrence queries require a `to` date, since events can repeat forever.');
+        // the next occurrence of an event can be found without an end, but not its latest
+        if ($this->to === null && (! $this->onePerEvent || $latestPerEvent)) {
+            throw new InvalidConfigException($this->onePerEvent
+                ? 'Occurrence queries sorted in descending order require a `to` date, since events can repeat forever.'
+                : 'Occurrence queries require a `to` date (unless `onePerEvent` is set), since events can repeat forever.');
         }
-        $to = DateTimeHelper::toDateTime($this->to);
-        if (! $to) {
-            throw new InvalidConfigException('Occurrence queries require a valid `to` date.');
+        $to = null;
+        if ($this->to !== null) {
+            $to = DateTimeHelper::toDateTime($this->to);
+            if (! $to) {
+                throw new InvalidConfigException('Occurrence queries require a valid `to` date.');
+            }
         }
 
         $occurrences = [];
-        if ($from <= $to) {
+        if (! $to instanceof DateTime || $from <= $to) {
             foreach ($this->elementQueries as [$elementQuery, $handle]) {
                 $handle ??= $this->field ?? $this->findFieldHandle($elementQuery);
 
                 foreach ($this->findEvents($elementQuery, $handle, $from, $to) as [$element, $date]) {
-                    foreach ($date->getOccurrencesInRange($from, $to, $this->includeInProgress) as $occurrence) {
+                    foreach ($this->getEventOccurrences($date, $from, $to, $latestPerEvent) as $occurrence) {
                         $occurrences[] = new Occurrence(
                             $occurrence->getStart(),
                             $occurrence->getEnd(),
@@ -236,6 +271,36 @@ class OccurrenceQuery extends BaseObject implements QueryInterface
         $this->_occurrencesKey = $key;
 
         return $occurrences;
+    }
+
+    /**
+     * Returns the occurrences of an event in the range, or with {@link $onePerEvent}, only the first in the query's order.
+     *
+     * @return iterable<Occurrence>
+     */
+    private function getEventOccurrences(EventDate $date, DateTime $from, ?DateTime $to, bool $latest): iterable
+    {
+        if (! $this->onePerEvent) {
+            return $date->getOccurrencesInRange($from, $to, $this->includeInProgress);
+        }
+
+        $occurrence = $latest
+            // every occurrence in the range is needed to find the latest
+            ? ($date->getOccurrencesInRange($from, $to, $this->includeInProgress)->last() ?: null)
+            : $date->getFirstOccurrenceInRange($from, $to, $this->includeInProgress);
+
+        return $occurrence ? [$occurrence] : [];
+    }
+
+    /**
+     * Returns whether the occurrences are sorted in descending order, by the first `orderBy` column.
+     * Every occurrence of an event has the same duration, so sorting them by start or end gives the same order.
+     */
+    private function isDescending(): bool
+    {
+        $orderBy = $this->orderBy ?: [];
+
+        return reset($orderBy) === SORT_DESC;
     }
 
     /**

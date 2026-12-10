@@ -4,7 +4,7 @@ title: EventDate
 
 # Class EventDate
 
-<small class="block">Extends <span class="code">[Field](https://docs.craftcms.com/api/v5/craft-base-field.html '\\craft\\base\\Field')</span>, Implements <span class="code">[PreviewableFieldInterface](https://docs.craftcms.com/api/v5/craft-base-previewablefieldinterface.html '\\craft\\base\\PreviewableFieldInterface')</span>, <span class="code">[SortableFieldInterface](https://docs.craftcms.com/api/v5/craft-base-sortablefieldinterface.html '\\craft\\base\\SortableFieldInterface')</span></small>
+<small class="block">Extends <span class="code">[Field](https://docs.craftcms.com/api/v5/craft-base-field.html '\\craft\\base\\Field')</span>, Implements <span class="code">[InputSchemaFieldInterface](https://docs.craftcms.com/api/v5/craft-base-inputschemafieldinterface.html '\\craft\\base\\InputSchemaFieldInterface')</span>, <span class="code">[McpOutputFieldInterface](https://docs.craftcms.com/api/v5/craft-base-mcpoutputfieldinterface.html '\\craft\\base\\McpOutputFieldInterface')</span>, <span class="code">[PreviewableFieldInterface](https://docs.craftcms.com/api/v5/craft-base-previewablefieldinterface.html '\\craft\\base\\PreviewableFieldInterface')</span>, <span class="code">[SortableFieldInterface](https://docs.craftcms.com/api/v5/craft-base-sortablefieldinterface.html '\\craft\\base\\SortableFieldInterface')</span></small>
 
 ## Constants
 
@@ -225,3 +225,28 @@ public getSettingsHtml(): string
 |            |                                  |     |
 | ---------- | -------------------------------- | --- |
 | **return** | <span class="code">string</span> |     |
+
+### getInputSchema
+
+```php
+public getInputSchema(): array
+```
+
+|            |                                 |     |
+| ---------- | ------------------------------- | --- |
+| **return** | <span class="code">array</span> |     |
+
+### getMcpValue
+
+Returns the value in the same format as {@see getInputSchema()}, so it can be read, changed and sent back.
+
+```php
+public getMcpValue(mixed $value, ElementInterface $element, McpOutputContext $context): ?array
+```
+
+|            |                                                                                                                                                   |     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| `$value`   | <span class="code">mixed</span>                                                                                                                   |     |
+| `$element` | <span class="code">[ElementInterface](https://docs.craftcms.com/api/v5/craft-base-elementinterface.html '\\craft\\base\\ElementInterface')</span> |     |
+| `$context` | <span class="code">[McpOutputContext](https://docs.craftcms.com/api/v5/craft-mcp-mcpoutputcontext.html '\\craft\\mcp\\McpOutputContext')</span>   |     |
+| **return** | <span class="code">?array</span>                                                                                                                  |     |

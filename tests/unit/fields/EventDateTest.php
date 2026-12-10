@@ -2,6 +2,8 @@
 
 use boundstate\eventful\fields\EventDate;
 use craft\base\ElementInterface;
+use craft\mcp\McpOutputContext;
+use Mcp\Capability\Discovery\SchemaValidator;
 
 describe('settings', function () {
     it('converts the legacy all day setting', function (bool $allDay, string $allDayMode) {
@@ -162,5 +164,61 @@ describe('getPreviewHtml', function () {
         Craft::$app->setTimeZone('Pacific/Honolulu');
 
         expect($field->getPreviewHtml($value, $this->createMock(ElementInterface::class)))->toBe('Mar 2, 2026');
+    });
+});
+
+describe('MCP', function () {
+    $repeating = [
+        'start' => '2027-01-04T09:30:00-05:00',
+        'end' => '2027-01-04T10:00:00-05:00',
+        'timezone' => 'America/Toronto',
+        'freq' => 'WEEKLY',
+        'interval' => 2,
+        'byDay' => ['MO', 'TH'],
+        'ends' => 'until',
+        'until' => '2027-03-31',
+        'inDates' => ['2027-01-06'],
+        'exDates' => ['2027-02-15'],
+    ];
+
+    $validate = function (array $schema, array $value): array {
+        // the schema is validated against decoded JSON, like MCP tool arguments
+        $data = json_decode(json_encode($value));
+        $schema = json_decode(json_encode($schema));
+
+        return (new SchemaValidator)->validateAgainstJsonSchema($data, $schema);
+    };
+
+    it('returns a value that matches the input schema and normalizes to the same value', function (string $allDayMode, array $value) use ($validate) {
+        setSystemTimezone('America/Los_Angeles');
+        $field = new EventDate(['allDayMode' => $allDayMode, 'allowNeverEnding' => true]);
+        $element = $this->createMock(ElementInterface::class);
+
+        $mcpValue = $field->getMcpValue($field->normalizeValue($value, null), $element, new McpOutputContext);
+
+        expect($validate($field->getInputSchema(), $mcpValue))->toBe([])
+            ->and($field->getMcpValue($field->normalizeValue($mcpValue, null), $element, new McpOutputContext))->toBe($mcpValue);
+    })->with([
+        'repeating' => [EventDate::ALL_DAY_NEVER, $repeating],
+        'repeating, all day optional' => [EventDate::ALL_DAY_OPTIONAL, $repeating],
+        'monthly by weekday' => [EventDate::ALL_DAY_NEVER, [...$repeating, 'freq' => 'MONTHLY', 'byDay' => ['-1FR'], 'ends' => 'count', 'count' => 6]],
+        'never ending' => [EventDate::ALL_DAY_NEVER, [...$repeating, 'freq' => 'DAILY', 'ends' => null]],
+        'all day' => [EventDate::ALL_DAY_OPTIONAL, ['start' => '2027-05-10', 'end' => '2027-05-12', 'allDay' => true]],
+        'always all day' => [EventDate::ALL_DAY_ALWAYS, ['start' => '2027-05-10']],
+    ]);
+
+    it('returns the times in the event timezone', function () use ($repeating) {
+        $field = new EventDate;
+        $value = $field->normalizeValue([...$repeating, 'start' => '2027-01-04T14:30:00Z'], null);
+
+        expect($field->getMcpValue($value, $this->createMock(ElementInterface::class), new McpOutputContext))
+            ->toHaveKey('start', '2027-01-04T09:30:00-05:00');
+    });
+
+    it('rejects a time without a UTC offset', function () use ($validate) {
+        $field = new EventDate;
+
+        expect($validate($field->getInputSchema(), ['start' => '2027-01-04T09:30:00', 'timezone' => 'America/Toronto']))
+            ->not->toBe([]);
     });
 });

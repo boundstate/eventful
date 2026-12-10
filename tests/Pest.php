@@ -5,7 +5,9 @@ use craft\i18n\I18N;
 use craft\i18n\PhpMessageSource;
 use craft\services\Config;
 
-defined('YII_ENABLE_ERROR_HANDLER') || define('YII_ENABLE_ERROR_HANDLER', false);
+if (! defined('YII_ENABLE_ERROR_HANDLER')) {
+    define('YII_ENABLE_ERROR_HANDLER', false);
+}
 
 require_once __DIR__.'/../vendor/yiisoft/yii2/Yii.php';
 require_once __DIR__.'/../vendor/craftcms/cms/src/Craft.php';
@@ -28,6 +30,12 @@ uses()->beforeEach(function () {
         'language' => 'en-US',
         'sourceLanguage' => 'en-US',
         'timeZone' => 'UTC',
+        // Installed Yii extensions keep their aliases, but their bootstrap classes are skipped:
+        // they expect a full Craft app (e.g. Craft's view), which this lightweight app doesn't provide.
+        'extensions' => array_map(
+            fn (array $extension) => array_diff_key($extension, ['bootstrap' => true]),
+            require __DIR__.'/../vendor/yiisoft/extensions.php',
+        ),
         'components' => [
             'config' => [
                 'class' => Config::class,

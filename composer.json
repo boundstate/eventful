@@ -17,6 +17,7 @@
     "soundasleep/html2text": "^2.1"
   },
   "require-dev": {
+    "craftcms/cloud": "^3",
     "craftcms/commerce": "^5",
     "craftcms/generator": "^2",
     "craftcms/phpstan": "dev-main",

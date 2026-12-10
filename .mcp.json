@@ -1,5 +1,9 @@
 {
   "mcpServers": {
+    "craft-docs": {
+      "type": "http",
+      "url": "https://craftcms.com/mcp"
+    },
     "craft-demo": {
       "type": "stdio",
       "command": "ddev",

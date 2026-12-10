@@ -17,7 +17,7 @@ webimage_extra_packages: [python3-pip, python3-venv]
 use_dns_when_possible: true
 composer_version: '2'
 web_environment: []
-nodejs_version: '24'
+nodejs_version: '26'
 corepack_enable: false
 web_extra_exposed_ports:
   - name: zensical

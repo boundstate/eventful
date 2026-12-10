@@ -2,16 +2,21 @@
 
 namespace boundstate\eventful;
 
+use boundstate\eventful\behaviors\OccurrencesBehavior;
 use boundstate\eventful\fields\EventDate as EventDateField;
 use boundstate\eventful\models\Settings;
 use boundstate\eventful\services\Events;
 use boundstate\eventful\services\Exporter;
 use boundstate\eventful\web\twig\Extension;
 use boundstate\eventful\web\twig\variables\Cp;
+use boundstate\eventful\web\twig\variables\Eventful as EventfulVariable;
 use Craft;
 use craft\base\Element;
 use craft\base\Model;
 use craft\base\Plugin;
+use craft\db\Query;
+use craft\elements\db\ElementQuery;
+use craft\events\DefineBehaviorsEvent;
 use craft\events\DefineMenuItemsEvent;
 use craft\events\ModelEvent;
 use craft\events\RegisterComponentTypesEvent;
@@ -108,15 +113,17 @@ class Eventful extends Plugin
             },
         );
 
-        // Craft's timezone inputs, with the same options as the Event Date field
         Event::on(CraftVariable::class, CraftVariable::EVENT_INIT, function (Event $e): void {
-            if (! $this->settings->replaceCraftTimezoneOptions) {
-                return;
-            }
-
             /** @var CraftVariable $variable */
             $variable = $e->sender;
-            $variable->set('cp', Cp::class);
+
+            // craft.eventful
+            $variable->set('eventful', EventfulVariable::class);
+
+            // Craft's timezone inputs, with the same options as the Event Date field
+            if ($this->settings->replaceCraftTimezoneOptions) {
+                $variable->set('cp', Cp::class);
+            }
         });
 
         // Custom fields
@@ -125,6 +132,15 @@ class Eventful extends Plugin
         ): void {
             $e->types[] = EventDateField::class;
         });
+
+        // Occurrence queries
+        Event::on(
+            ElementQuery::class,
+            Query::EVENT_DEFINE_BEHAVIORS,
+            function (DefineBehaviorsEvent $e): void {
+                $e->behaviors['eventful.occurrences'] = OccurrencesBehavior::class;
+            },
+        );
 
         // Action menu
         Event::on(

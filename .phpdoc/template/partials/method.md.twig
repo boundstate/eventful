@@ -1,5 +1,6 @@
 {%- from 'macros/table.twig' import table -%}
 {%- from 'macros/type.twig' import formatType -%}
+{%- from 'macros/escape.twig' import inlineTags -%}
 
 {%- autoescape false -%}
 
@@ -23,7 +24,7 @@
 {%- set rows = method.arguments|map(argument => [
     '`$' ~ argument.name ~ '`',
     argument.type ? formatType(argument.type, { md: true, relativeTo: node }),
-    argument.description,
+    inlineTags(argument.description),
 ]) -%}
 
 {# return #}
@@ -40,7 +41,7 @@
   {%- set rows = rows|merge(method.tags.throws|map(exception => [
       '**throws**',
       exception.type ? formatType(exception.type, { md: true, relativeTo: node }),
-      exception.description
+      inlineTags(exception.description)
   ])) -%}
 {%- endif -%}
 

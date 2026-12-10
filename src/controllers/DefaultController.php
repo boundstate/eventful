@@ -211,14 +211,29 @@ class DefaultController extends Controller
             throw new BadRequestHttpException('Valid start and end dates are required.');
         }
 
-        $elementsBySource = Eventful::getInstance()->events->getEvents(
+        $extraQueryParams = [
+            // sources whose element type doesn't support the status don't return any events
+            'status' => $statusFilter ?: ['enabled', 'disabled'],
+            'site' => $site,
+        ];
+
+        if ($settings->organizerFilterEnabled && $organizers) {
+            $extraQueryParams[$settings->organizerQueryParam] = $organizers;
+
+            // sources whose query doesn't support the organizer param (e.g. Commerce products have no author)
+            // don't return any events, rather than all of them
+            $sourceKeys = array_keys(array_filter(
+                Eventful::getInstance()->events->getSources(),
+                fn (EventSource $source, string $key): bool => (! $sourceKeys || in_array($key, $sourceKeys))
+                    && $source->type->find()->canSetProperty($settings->organizerQueryParam),
+                ARRAY_FILTER_USE_BOTH,
+            ));
+        }
+
+        // an empty list of source keys would mean all sources
+        $elementsBySource = $sourceKeys === [] ? [] : Eventful::getInstance()->events->getEvents(
             date: ['inRange' => [$start, $end]],
-            extraQueryParams: [
-                // sources whose element type doesn't support the status don't return any events
-                'status' => $statusFilter ?: ['enabled', 'disabled'],
-                $settings->organizerQueryParam => $organizers,
-                'site' => $site,
-            ],
+            extraQueryParams: $extraQueryParams,
             sourceKeys: $sourceKeys,
             user: $currentUser,
         );

@@ -38,7 +38,7 @@ Event::on(
     function (RegisterEventSourcesEvent $e) {
         foreach ($e->sources as $key => $source) {
             if ($key === 'entry:meetings:meeting') {
-                $source->color = Color::PISTACHIO->value;
+                $source->color = Color::BASIL->value;
             }
         }
     }

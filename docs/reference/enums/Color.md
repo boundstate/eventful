@@ -6,30 +6,30 @@ title: Color
 
 ## Cases
 
-- `BEETROOT`
-- `TANGERINE`
-- `CITRON`
-- `BASIL`
-- `BLUEBERRY`
-- `GRAPE`
-- `CHERRY_BLOSSOM`
-- `PUMPKIN`
-- `AVOCADO`
-- `EUCALYPTUS`
-- `LAVENDAR`
-- `COCOA`
-- `TOMATO`
-- `MANGO`
-- `PISTACHIO`
 - `PEACOCK`
-- `WISTERIA`
-- `GRAPHITE`
-- `FLAMINGO`
-- `BANANA`
-- `SAGE`
-- `COBALT`
+- `BASIL`
+- `GRAPE`
+- `COCOA`
+- `BEETROOT`
+- `BLUEBERRY`
 - `AMETHYST`
-- `BIRCH`
+- `EUCALYPTUS`
+- `COBALT`
+- `LAVENDAR`
+- `GRAPHITE`
+- `CHERRY_BLOSSOM`
+- `BANANA` - **Deprecated**
+- `CITRON` - **Deprecated**
+- `AVOCADO` - **Deprecated**
+- `MANGO` - **Deprecated**
+- `WISTERIA` - **Deprecated**
+- `PISTACHIO` - **Deprecated**
+- `SAGE` - **Deprecated**
+- `FLAMINGO` - **Deprecated**
+- `BIRCH` - **Deprecated**
+- `PUMPKIN` - **Deprecated**
+- `TOMATO` - **Deprecated**
+- `TANGERINE` - **Deprecated**
 
 ## Methods
 

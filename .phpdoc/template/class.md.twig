@@ -25,7 +25,11 @@
   ## Cases
 
   {%~ for case in node.cases -%}
-    {%- set description = include('partials/description.md.twig', { node: case }) -%}
+    {%- if case.deprecated -%}
+      {%- set description = ('**Deprecated** ' ~ case.deprecations|map(d => d.description|trim)|join(' '))|trim -%}
+    {%- else -%}
+      {%- set description = include('partials/description.md.twig', { node: case }) -%}
+    {%- endif -%}
     {{~ '- `' ~ case.name ~ '`' ~ (description|trim ? ' - ' ~ description|trim) }}
   {%~ endfor %}
 {% endif %}

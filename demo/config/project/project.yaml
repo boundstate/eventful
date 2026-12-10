@@ -1,4 +1,4 @@
-dateModified: 1796872709
+dateModified: 1796874773
 elementSources:
   craft\elements\Entry:
     -
@@ -43,14 +43,23 @@ meta:
   __names__:
     0dfacb2b-5309-4839-bd34-9d467daf1614: 'Public Schema' # Public Schema
     5db173fa-6784-482f-a62e-4417081cd07f: 'Eventful Demo' # Eventful Demo
+    37db8d7e-d419-49bc-b2ff-673b93cd1dba: Primary # Primary
     65e75b6f-8a8e-42e4-8e0a-56b3e1def767: Meeting # Meeting
+    81d2000b-f5ca-4427-91f7-e9717955e109: Workshops # Workshops
     299b0f22-f196-473d-b9ff-b8e0b8890612: Meetings # Meetings
+    74485e1d-3e17-4039-8e32-4d9e4228aac5: New # New
     b696196d-1035-401a-a42f-f809dab2071b: Date # Date
     c26c6e8c-76e2-4da0-afcd-3582785f1a9e: Description # Description
     d2b3b644-c827-4198-a57b-a5bbb8018f60: 'Eventful Demo' # Eventful Demo
     d155de91-9a72-4b8e-97c5-85bbe06fba73: 'Virtual Training' # Virtual Training
+    dc57a5bb-9268-4252-863b-a6d634980a9b: Dummy # Dummy
     fe7a3f95-bbc2-48ed-8e8e-9b1577c9817d: 'Virtual Training' # Virtual Training
 plugins:
+  commerce:
+    edition: pro
+    enabled: true
+    licenseKey: NKFAJF2A2DWGUOM99HRWTX6F
+    schemaVersion: 5.7.0.0
   eventful:
     edition: standard
     enabled: true

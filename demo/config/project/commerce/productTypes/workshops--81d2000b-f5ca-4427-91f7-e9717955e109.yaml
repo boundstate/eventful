@@ -1,0 +1,145 @@
+defaultPlacement: end
+descriptionFormat: '{product.title} - {title}'
+enableVersioning: false
+handle: workshops
+hasDimensions: false
+hasProductTitleField: true
+hasVariantTitleField: true
+isStructure: false
+maxLevels: null
+maxVariants: 1
+name: Workshops
+previewTargets:
+  -
+    __assoc__:
+      -
+        - label
+        - 'Primary product page'
+      -
+        - urlFormat
+        - '{url}'
+productFieldLayouts:
+  951c57ff-b621-4e86-8389-ceab04cb869b:
+    cardThumbAlignment: end
+    cardView:
+      - defaultSku
+      - defaultPrice
+    tabs:
+      -
+        elementCondition: null
+        elements:
+          -
+            autocapitalize: true
+            autocomplete: false
+            autocorrect: true
+            class: null
+            dateAdded: null
+            disabled: false
+            elementCondition: null
+            id: null
+            inputType: null
+            instructions: null
+            label: null
+            max: null
+            min: null
+            name: null
+            orientation: null
+            placeholder: null
+            readonly: false
+            requirable: false
+            size: null
+            step: null
+            tip: null
+            title: null
+            type: craft\commerce\fieldlayoutelements\ProductTitleField
+            uid: c1fa97fb-f9c0-4f7d-a57f-d4b1b2b17848
+            userCondition: null
+            warning: null
+            width: 100
+          -
+            dateAdded: null
+            editCondition: null
+            elementCondition: null
+            elementEditCondition: null
+            fieldUid: b696196d-1035-401a-a42f-f809dab2071b # Date
+            handle: null
+            instructions: null
+            label: null
+            oldFieldUid: null
+            required: true
+            tip: null
+            type: craft\fieldlayoutelements\CustomField
+            uid: 974afe99-16fc-40a4-a719-08e2cf366256
+            userCondition: null
+            warning: null
+            width: 100
+          -
+            dateAdded: null
+            editCondition: null
+            elementCondition: null
+            elementEditCondition: null
+            fieldUid: c26c6e8c-76e2-4da0-afcd-3582785f1a9e # Description
+            handle: null
+            instructions: null
+            label: null
+            oldFieldUid: null
+            required: false
+            tip: null
+            type: craft\fieldlayoutelements\CustomField
+            uid: 36780e0d-6388-4bcd-bb30-8a3d4b1a80df
+            userCondition: null
+            warning: null
+            width: 100
+        name: Content
+        uid: e34c9e07-66e1-4c2b-87f6-fd7dcaab90be
+        userCondition: null
+      -
+        elementCondition: null
+        elements:
+          -
+            attribute: variants
+            dateAdded: null
+            elementCondition: null
+            id: null
+            instructions: null
+            label: null
+            mandatory: true
+            orientation: null
+            requirable: false
+            required: false
+            tip: null
+            translatable: false
+            type: craft\commerce\fieldlayoutelements\VariantsField
+            uid: 279ad699-529a-4c58-a19a-52c111bf158c
+            userCondition: null
+            warning: null
+        name: Variants
+        uid: 26ef4d9b-56a8-471f-b43d-e48748620fb8
+        userCondition: null
+    thumbFieldKey: null
+productTitleFormat: ''
+productTitleTranslationKeyFormat: null
+productTitleTranslationMethod: site
+productUiLabelFormat: '{title}'
+propagationMethod: all
+showSlugField: true
+siteSettings:
+  5db173fa-6784-482f-a62e-4417081cd07f: # Eventful Demo
+    enabledByDefault: true
+    hasUrls: false
+    template: null
+    uriFormat: null
+skuFormat: 'WS-{id}'
+slugTranslationKeyFormat: null
+slugTranslationMethod: site
+variantFieldLayouts:
+  b4c3b385-080e-4759-8e8d-5554e6a3bb4a:
+    cardThumbAlignment: end
+    cardView:
+      - sku
+      - priceView
+    thumbFieldKey: null
+variantTitleFormat: '{product.title}'
+variantTitleTranslationKeyFormat: null
+variantTitleTranslationMethod: site
+variantUiLabelFormat: '{title}'

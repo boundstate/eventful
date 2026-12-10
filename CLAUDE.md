@@ -4,7 +4,7 @@
 
 The dev environment runs in DDEV (`.ddev/config.yaml`). Run PHP, Composer, Node.js/npm, Python, etc. inside the container, not on the host.
 
-- Use `ddev exec <command>`, e.g. `ddev exec vendor/bin/phpunit`, or the shortcuts `ddev composer`, `ddev npm` and `ddev php demo/craft`.
+- Use `ddev exec <command>`, e.g. `ddev exec vendor/bin/phpunit`, or the shortcuts `ddev composer`, `ddev npm` and `ddev craft`.
 - The Python virtualenv for the docs is created in the container at `.venv` by a `post-start` hook, so use `ddev exec .venv/bin/<command>`.
 
 ## Translations
@@ -22,7 +22,7 @@ Any text the plugin outputs on the front end (e.g. via Twig filters or helpers l
 
 The demo has no `composer.json` of its own and runs off the root `vendor/`. So `composer.lock` decides which Craft the demo, the tests and CI use, while the `craftcms/cms` constraint in `composer.json` is the plugin's minimum requirement for users. Keep the two separate:
 
-- To update Craft for the demo, run `ddev composer update craftcms/cms --with-all-dependencies` and then `ddev php demo/craft up`, and commit `composer.lock` and the project config changes. Leave the constraint in `composer.json` alone.
+- To update Craft for the demo, run `ddev composer update craftcms/cms --with-all-dependencies` and then `ddev craft up`, and commit `composer.lock` and the project config changes. Leave the constraint in `composer.json` alone.
 - Only raise the constraint when the plugin starts using something from a newer Craft, and say so in the commit subject so it ends up in the changelog.
 - If you edit `composer.json` by hand, run `ddev composer update --lock` to refresh the lock file's hash without changing versions.
 - CI also runs a `lowest` job that downgrades Craft and Commerce to the oldest versions `composer.json` allows, to catch use of newer APIs. Older Craft versions have security advisories, so that job sets `policy.advisories.block` to false to let Composer install them.

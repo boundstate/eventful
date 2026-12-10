@@ -112,6 +112,30 @@ describe('normalizeValue', function () {
             ->and($value->end->format('Y-m-d H:i:s T'))->toBe('2026-03-02 23:59:59 PST')
             ->and($value->validate())->toBeTrue();
     });
+
+    it('reads dates as days in the event timezone', function (?string $timezone) {
+        setSystemTimezone('America/Los_Angeles');
+        $field = new EventDate(['allDayMode' => EventDate::ALL_DAY_OPTIONAL]);
+
+        $value = $field->normalizeValue(['start' => '2027-05-10', 'end' => '2027-05-12', 'allDay' => true, 'timezone' => $timezone], null);
+
+        expect($value->start->format('Y-m-d H:i'))->toBe('2027-05-10 00:00')
+            ->and($value->end->format('Y-m-d H:i:s'))->toBe('2027-05-12 23:59:59')
+            ->and($value->validate())->toBeTrue();
+    })->with(['Asia/Tokyo', 'America/Toronto', null]);
+
+    it('reads the until date as the end of that day', function () {
+        $value = (new EventDate)->normalizeValue([
+            'start' => '2027-01-04T09:30:00-05:00',
+            'end' => '2027-01-04T10:00:00-05:00',
+            'timezone' => 'America/Toronto',
+            'freq' => 'DAILY',
+            'ends' => 'until',
+            'until' => '2027-03-31',
+        ], null);
+
+        expect($value->until->format('Y-m-d H:i:s T'))->toBe('2027-03-31 23:59:59 EDT');
+    });
 });
 
 describe('serializeValue', function () {

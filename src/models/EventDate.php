@@ -126,7 +126,7 @@ class EventDate extends Model
                 $value = $config[$attribute];
 
                 $isTimeOnly = is_array($value) && ! isset($value['date']);
-                $isDateOnly = is_array($value) && ! isset($value['time']);
+                $isDateOnly = (is_array($value) && ! isset($value['time'])) || (is_string($value) && DateHelper::isDateOnlyString($value));
 
                 $config[$attribute] = $this->toDateTime($value, $config['timezone']);
 
@@ -567,6 +567,12 @@ class EventDate extends Model
         mixed $value,
         ?string $timezone,
     ): DateTime|false {
+        // the database stores date times in UTC, never dates without a time, so a date (e.g. given by MCP)
+        // is that day in the event's timezone, rather than midnight UTC
+        if ($timezone && is_string($value) && DateHelper::isDateOnlyString($value)) {
+            return DateTime::createFromFormat('!Y-m-d', $value, new DateTimeZone($timezone));
+        }
+
         // dates are stored in the database as UTC
         $date = DateTimeHelper::toDateTime($value, false, false);
         if (! $date) {

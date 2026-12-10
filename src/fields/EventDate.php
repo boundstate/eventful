@@ -500,7 +500,12 @@ class EventDate extends Field implements PreviewableFieldInterface, SortableFiel
         }
 
         if (! $fromRequest) {
-            // from database
+            // from database, or set directly (e.g. by MCP)
+
+            // all day events are in the system timezone, and are stored with it
+            if ($value['allDay'] && empty($value['timezone'])) {
+                $value['timezone'] = DateHelper::systemTimezone();
+            }
 
             // infer properties that aren't stored in database
             if (! empty($value['freq'])) {

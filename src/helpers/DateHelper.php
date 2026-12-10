@@ -60,6 +60,14 @@ abstract class DateHelper
     }
 
     /**
+     * Returns whether a string is a date without a time, such as `2026-11-22`.
+     */
+    public static function isDateOnlyString(string $value): bool
+    {
+        return preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1;
+    }
+
+    /**
      * Returns a new DateTime object with the time set to the end of the day.
      */
     public static function endOfDay(DateTimeInterface $date): DateTime

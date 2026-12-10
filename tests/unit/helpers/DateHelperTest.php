@@ -40,6 +40,17 @@ describe('setTime', function () {
     });
 });
 
+describe('isDateOnlyString', function () {
+    it('only matches a date without a time', function (string $value, bool $expected) {
+        expect(DateHelper::isDateOnlyString($value))->toBe($expected);
+    })->with([
+        ['2026-11-22', true],
+        ['2026-11-22 10:00:00', false],
+        ['2026-11-22T10:00:00-05:00', false],
+        ['22/11/2026', false],
+    ]);
+});
+
 describe('endOfDay', function () {
     it('returns the last microsecond of the day', function () {
         $result = DateHelper::endOfDay(torontoDate('2026-03-05'));

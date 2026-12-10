@@ -54,6 +54,19 @@ public static hasFixedOffset(DateTimeInterface $date): bool
 | `$date`    | <span class="code">DateTimeInterface</span> |     |
 | **return** | <span class="code">bool</span>              |     |
 
+### isDateOnlyString
+
+Returns whether a string is a date without a time, such as `2026-11-22`.
+
+```php
+public static isDateOnlyString(string $value): bool
+```
+
+|            |                                  |     |
+| ---------- | -------------------------------- | --- |
+| `$value`   | <span class="code">string</span> |     |
+| **return** | <span class="code">bool</span>   |     |
+
 ### endOfDay
 
 Returns a new DateTime object with the time set to the end of the day.

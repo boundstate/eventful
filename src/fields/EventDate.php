@@ -189,62 +189,69 @@ class EventDate extends Field implements InputSchemaFieldInterface, McpOutputFie
         mixed $value,
         array &$params,
     ): array|string|ExpressionInterface|false|null {
-        if (is_array($value)) {
-            $conditions = [];
+        // Plain values (e.g. ':notempty:' or ['or', '>= now', ':empty:']) are date params on the start date.
+        // The base implementation compares them as JSON, and so checks for empty strings,
+        // which MySQL refuses to compare with the start date's DATETIME cast.
+        if (! is_array($value) || array_is_list($value)) {
+            $valueSql = static::valueSql($instances);
 
-            if (isset($value['inRange'])) {
-                $start = $value['inRange'][0];
-                if ($start instanceof DateTime) {
-                    $start = $start->format(DateTime::ATOM);
-                }
-                $end = $value['inRange'][1];
-                if ($end instanceof DateTime) {
-                    $end = $end->format(DateTime::ATOM);
-                }
+            return $valueSql === null ? false : Db::parseDateParam($valueSql, $value);
+        }
 
-                $conditions[] = Db::parseDateParam(
-                    static::valueSql($instances, 'firstStart'),
-                    "<= $end",
-                );
-                $conditions[] = Db::parseDateParam(
-                    static::valueSql($instances, 'lastEnd'),
-                    ['or', ">= $start", ':empty:'],
-                );
+        $conditions = [];
+
+        if (isset($value['inRange'])) {
+            $start = $value['inRange'][0];
+            if ($start instanceof DateTime) {
+                $start = $start->format(DateTime::ATOM);
+            }
+            $end = $value['inRange'][1];
+            if ($end instanceof DateTime) {
+                $end = $end->format(DateTime::ATOM);
             }
 
-            if (isset($value['lastEnd'])) {
-                $conditions[] = Db::parseDateParam(
-                    static::valueSql($instances, 'lastEnd'),
-                    $value['lastEnd'],
-                );
-            }
+            $conditions[] = Db::parseDateParam(
+                static::valueSql($instances, 'firstStart'),
+                "<= $end",
+            );
+            $conditions[] = Db::parseDateParam(
+                static::valueSql($instances, 'lastEnd'),
+                ['or', ">= $start", ':empty:'],
+            );
+        }
 
-            if (isset($value['firstStart'])) {
-                $conditions[] = Db::parseDateParam(
-                    static::valueSql($instances, 'firstStart'),
-                    $value['firstStart'],
-                );
-            }
+        if (isset($value['lastEnd'])) {
+            $conditions[] = Db::parseDateParam(
+                static::valueSql($instances, 'lastEnd'),
+                $value['lastEnd'],
+            );
+        }
 
-            if (isset($value['repeats'])) {
-                $conditions[] = Db::parseParam(
-                    self::storedValueSql($instances, 'freq'),
-                    $value['repeats'] ? 'not :empty:' : ':empty:',
-                );
-            }
+        if (isset($value['firstStart'])) {
+            $conditions[] = Db::parseDateParam(
+                static::valueSql($instances, 'firstStart'),
+                $value['firstStart'],
+            );
+        }
 
-            if (isset($value['allDay'])) {
-                $conditions[] = Db::parseBooleanParam(
-                    self::storedValueSql($instances, 'allDay'),
-                    (bool) $value['allDay'],
-                    false,
-                    Schema::TYPE_JSON,
-                );
-            }
+        if (isset($value['repeats'])) {
+            $conditions[] = Db::parseParam(
+                self::storedValueSql($instances, 'freq'),
+                $value['repeats'] ? 'not :empty:' : ':empty:',
+            );
+        }
 
-            if ($conditions !== []) {
-                return ['and', ...$conditions];
-            }
+        if (isset($value['allDay'])) {
+            $conditions[] = Db::parseBooleanParam(
+                self::storedValueSql($instances, 'allDay'),
+                (bool) $value['allDay'],
+                false,
+                Schema::TYPE_JSON,
+            );
+        }
+
+        if ($conditions !== []) {
+            return ['and', ...$conditions];
         }
 
         return parent::queryCondition($instances, $value, $params);

@@ -223,7 +223,8 @@ public getRepeatDescription(): ?string
 
 ### getOccurrences
 
-Returns the occurrences, up to 732 of them (`ArrayTransformer::DEFAULT_LIMIT`).
+Returns the occurrences that pass the constraint, if any, up to 732 of them (`ArrayTransformer::DEFAULT_LIMIT`),
+or all of them with a constraint that ends (a `BetweenConstraint` or `BeforeConstraint`).
 
 Use [`getOccurrencesInRange()`](#getoccurrencesinrange) to get later occurrences.
 

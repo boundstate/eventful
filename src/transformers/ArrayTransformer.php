@@ -10,6 +10,8 @@ use Recurr\RecurrenceCollection;
 use Recurr\Rule;
 use Recurr\Transformer\ArrayTransformer as BaseArrayTransformer;
 use Recurr\Transformer\ArrayTransformerConfig;
+use Recurr\Transformer\Constraint\BeforeConstraint;
+use Recurr\Transformer\Constraint\BetweenConstraint;
 use Recurr\Transformer\ConstraintInterface;
 use yii\base\InvalidArgumentException;
 
@@ -30,8 +32,9 @@ class ArrayTransformer extends BaseArrayTransformer
     private ?ConstraintInterface $constraint = null;
 
     /**
-     * The most recurrences returned by default (Recurr's default virtual limit), which keeps rules
-     * that repeat forever, or for a long time, from generating too many
+     * The most recurrences `EventDate::getOccurrences()` returns when nothing else stops them,
+     * which keeps rules that repeat forever, or for a long time, from generating too many
+     * (Recurr's default virtual limit)
      */
     public const DEFAULT_LIMIT = 732;
 
@@ -39,19 +42,28 @@ class ArrayTransformer extends BaseArrayTransformer
      * Returns the recurrences of a rule, choosing the virtual limit and whether constraint
      * failures count for the rule, so callers don't have to.
      *
+     * The limit is required, so every caller decides how many recurrences it needs,
+     * instead of some silently getting only the first {@link DEFAULT_LIMIT}.
+     *
      * @param  ?int  $limit  the most recurrences to return, or null for all of them,
-     *                       which is only allowed for rules that end (with a count or until date)
+     *                       which is only allowed for rules that end (with a count or until date),
+     *                       or with a constraint that ends (see {@link constraintEnds()})
      * @return RecurrenceCollection<array-key, Recurrence>
      *
-     * @throws InvalidArgumentException if the limit is null and the rule repeats forever
+     * @throws InvalidArgumentException if the limit is null and nothing stops the rule
      */
     public static function getRecurrences(
         Rule $rule,
+        ?int $limit,
         ?ConstraintInterface $constraint = null,
-        ?int $limit = self::DEFAULT_LIMIT,
     ): RecurrenceCollection {
-        if ($limit === null && $rule->getCount() === null && ! $rule->getUntil() instanceof DateTimeInterface) {
-            throw new InvalidArgumentException('Rules that repeat forever need a limit.');
+        if (
+            $limit === null &&
+            $rule->getCount() === null &&
+            ! $rule->getUntil() instanceof DateTimeInterface &&
+            ! self::constraintEnds($constraint)
+        ) {
+            throw new InvalidArgumentException('Rules that repeat forever need a limit, or a constraint that ends.');
         }
 
         $config = new ArrayTransformerConfig;
@@ -76,6 +88,17 @@ class ArrayTransformer extends BaseArrayTransformer
     }
 
     /**
+     * Returns whether the constraint stops the transformer once it's passed, so even a rule that
+     * repeats forever generates a finite number of recurrences: a range or a before date.
+     */
+    public static function constraintEnds(?ConstraintInterface $constraint): bool
+    {
+        // Recurr's BetweenConstraint only sets stopsTransformer() once a date passes its end,
+        // so check the class instead
+        return $constraint instanceof BetweenConstraint || $constraint instanceof BeforeConstraint;
+    }
+
+    /**
      * Returns a virtual limit that's enough to get the given limit of a rule's recurrences.
      */
     private static function virtualLimit(Rule $rule, ?ConstraintInterface $constraint, ?int $limit): int
@@ -93,7 +116,7 @@ class ArrayTransformer extends BaseArrayTransformer
                 : $count;
         }
 
-        // without a limit, the rule has an until date, which stops it
+        // without a limit, the rule's until date or the constraint (once past its end) stops it
         return $limitWithExclusions ?? PHP_INT_MAX;
     }
 

@@ -363,7 +363,9 @@ class EventDate extends Model
     }
 
     /**
-     * Returns the occurrences, up to 732 of them (`ArrayTransformer::DEFAULT_LIMIT`).
+     * Returns the occurrences that pass the constraint, if any, up to 732 of them (`ArrayTransformer::DEFAULT_LIMIT`),
+     * or all of them with a constraint that ends (a `BetweenConstraint` or `BeforeConstraint`).
+     *
      * Use {@link getOccurrencesInRange()} to get later occurrences.
      *
      * @return RecurrenceCollection<array-key, Occurrence>
@@ -388,7 +390,7 @@ class EventDate extends Model
         if (! $constraint instanceof ConstraintInterface) {
             if (! $this->_allOccurrences instanceof RecurrenceCollection) {
                 $this->_allOccurrences = $this->toOccurrences(
-                    ArrayTransformer::getRecurrences($this->rule),
+                    ArrayTransformer::getRecurrences($this->rule, ArrayTransformer::DEFAULT_LIMIT),
                 );
             }
 
@@ -396,7 +398,11 @@ class EventDate extends Model
         }
 
         return $this->toOccurrences(
-            ArrayTransformer::getRecurrences($this->rule, $constraint),
+            ArrayTransformer::getRecurrences(
+                $this->rule,
+                ArrayTransformer::constraintEnds($constraint) ? null : ArrayTransformer::DEFAULT_LIMIT,
+                $constraint,
+            ),
         );
     }
 
@@ -452,7 +458,10 @@ class EventDate extends Model
             // constraints only test the start, but every occurrence has the same duration,
             // so an occurrence ends after the range starts if it starts after that minus the duration
             $after = $includeInProgress ? $start->sub($this->getDuration()) : $start;
-            $occurrences = $this->getOccurrences(new BetweenConstraint($after, $end, true));
+            // the range stops the rule, so return every occurrence in it, not just the default limit
+            $occurrences = $this->toOccurrences(
+                ArrayTransformer::getRecurrences($this->rule, null, new BetweenConstraint($after, $end, true)),
+            );
         } else {
             // event does not repeat
             $occurrences = $this->getOccurrences();
@@ -488,7 +497,7 @@ class EventDate extends Model
      */
     private function getFirstOccurrence(?ConstraintInterface $constraint = null): ?Occurrence
     {
-        $recurrence = ArrayTransformer::getRecurrences($this->rule, $constraint, limit: 1)->first();
+        $recurrence = ArrayTransformer::getRecurrences($this->rule, 1, $constraint)->first();
 
         return $recurrence ? $this->toOccurrence($recurrence) : null;
     }
@@ -535,13 +544,13 @@ class EventDate extends Model
 
                 $lastRecurrence = ArrayTransformer::getRecurrences(
                     $this->rule,
+                    null,
                     new AfterConstraint($after, true),
-                    limit: null,
                 )->last();
             }
         }
 
-        $lastRecurrence = $lastRecurrence ?: ArrayTransformer::getRecurrences($this->rule, limit: null)->last();
+        $lastRecurrence = $lastRecurrence ?: ArrayTransformer::getRecurrences($this->rule, null)->last();
 
         return $lastRecurrence ? $this->toOccurrence($lastRecurrence) : null;
     }

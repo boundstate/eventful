@@ -667,6 +667,15 @@ describe('getOccurrencesInRange', function () {
         'including in progress' => [true, ['2026-03-03 10:00', '2026-03-04 10:00', '2026-03-05 10:00']],
     ]);
 
+    it('returns every occurrence in the range, beyond the default limit', function () {
+        $occurrences = dailyEventDate(['ends' => null, 'count' => null, 'allowNeverEnding' => true])->getOccurrencesInRange(
+            new DateTime('2026-03-01 00:00', new DateTimeZone('UTC')),
+            new DateTime('2028-11-24 23:59', new DateTimeZone('UTC')),
+        );
+
+        expect($occurrences)->toHaveCount(1000);
+    });
+
     it('excludes an occurrence that ends when the range starts', function (bool $includeInProgress) {
         $occurrences = dailyEventDate()->getOccurrencesInRange(
             new DateTime('2026-03-03 12:00', new DateTimeZone('UTC')),

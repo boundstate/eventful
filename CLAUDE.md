@@ -33,6 +33,7 @@ The demo has no `composer.json` of its own and runs off the root `vendor/`. So `
 
 ## Docs
 
+- `docs/` (except the changelog include, the nav and the site's assets) is shipped in the Composer package, so AI tools in users' projects can read the docs for the installed version, with links between pages that still work.
 - Admonitions need a blank line between the `!!! type` line and the indented body. Otherwise Prettier (run by lint-staged) treats the body as a paragraph continuation, strips its indentation, and the box renders empty.
 
 ## Releases

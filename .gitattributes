@@ -4,7 +4,10 @@
 .husky/ export-ignore
 .phpdoc/ export-ignore
 /demo/ export-ignore
-/docs/ export-ignore
+/docs/.nav.yml export-ignore
+/docs/assets/ export-ignore
+/docs/changelog.md export-ignore
+/docs/css/ export-ignore
 /stubs/ export-ignore
 /tests/ export-ignore
 .gitattributes export-ignore

@@ -11,8 +11,11 @@
 .gitignore export-ignore
 .prettierignore export-ignore
 .prettierrc export-ignore
+.mcp.json export-ignore
+.npmrc export-ignore
 release.config.js export-ignore
 CHANGELOG.md export-ignore
+CLAUDE.md export-ignore
 README.md export-ignore
 SECURITY.md export-ignore
 composer.lock export-ignore
@@ -24,6 +27,7 @@ package-lock.json export-ignore
 package.json export-ignore
 phpdoc.xml export-ignore
 phpstan.neon export-ignore
+phpunit.xml.dist export-ignore
 pint.json export-ignore
 rector.php export-ignore
 requirements.txt export-ignore

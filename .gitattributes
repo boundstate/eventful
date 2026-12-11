@@ -26,6 +26,7 @@ craft export-ignore
 commitlint.config.js export-ignore
 ecs.php export-ignore
 ide-twig.json export-ignore
+llmstxt.yml export-ignore
 package-lock.json export-ignore
 package.json export-ignore
 phpdoc.xml export-ignore

@@ -1,0 +1,27 @@
+# Config for llmstxt-standalone, which generates llms.txt, llms-full.txt
+# and a Markdown copy of each page from the built site.
+# It only reads MkDocs-style YAML, so the site details are repeated from zensical.toml.
+site_name: Eventful
+site_description: Make any Craft element an event.
+site_url: https://eventful.boundstate.co/
+
+plugins:
+  - llmstxt:
+      markdown_description: |
+        Eventful is a Craft CMS plugin (Composer package `boundstate/eventful`)
+        that adds an Event Date field with recurrence rules to any element type,
+        a calendar view in the control panel, and queries for listing occurrences.
+        The API reference for its PHP classes is at https://eventful.boundstate.co/reference/,
+        and the changelog at https://eventful.boundstate.co/changelog/.
+        These docs are also included in the Composer package, under `docs/`.
+      # Lists every guide in the order of the site's sidebar, so add new pages here.
+      # The API reference and changelog are left out to keep llms-full.txt small.
+      sections:
+        Guides:
+          - index.md
+          - get-started.md
+          - configuration.md
+          - event-queries.md
+          - event-sources.md
+          - triggered-events.md
+          - twig-filters.md

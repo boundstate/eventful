@@ -49,8 +49,6 @@ class DefaultController extends Controller
 
         $settings = Eventful::getInstance()->settings;
         $types = Eventful::getInstance()->events->getTypes();
-        $sources = Eventful::getInstance()->events->getSources();
-
         $currentUser = static::currentUser();
 
         $initialDate = new DateTime;
@@ -58,9 +56,25 @@ class DefaultController extends Controller
             $initialDate->setDate($year, $month, $day);
         }
 
+        $viewableSourcesAndHeadings = array_filter(
+            Eventful::getInstance()->events->getSourcesAndHeadings(),
+            fn (EventSource|array $item): bool => ! $item instanceof EventSource || $item->type->canView($currentUser),
+        );
+
+        // like element index sources, drop the headings that no source follows,
+        // while keeping blank headings between sources as gaps
+        $nextIsHeading = true;
+        foreach (array_reverse($viewableSourcesAndHeadings, true) as $key => $item) {
+            $isHeading = ! $item instanceof EventSource;
+            if ($isHeading && $nextIsHeading) {
+                unset($viewableSourcesAndHeadings[$key]);
+            }
+            $nextIsHeading = $isHeading;
+        }
+
         $viewableSources = array_filter(
-            $sources,
-            fn (EventSource $source): bool => $source->type->canView($currentUser),
+            $viewableSourcesAndHeadings,
+            fn (EventSource|array $item): bool => $item instanceof EventSource,
         );
 
         $creatableTypes = array_filter(
@@ -88,6 +102,7 @@ class DefaultController extends Controller
             'initialView' => $view,
             'initialDate' => $initialDate->format('c'),
             'sources' => $viewableSources,
+            'sourcesAndHeadings' => $viewableSourcesAndHeadings,
             'creatableTypes' => $creatableTypes,
             'statuses' => $statuses,
             'organizers' => $settings->organizerFilterEnabled

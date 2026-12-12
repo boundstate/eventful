@@ -63,19 +63,28 @@
   {% if sources|length > 1 or showOrganizers %}
     <nav>
         <form id="calendar-form" class="calendar-filters">
-            {{
-                forms.checkboxSelectField({
-                    name: 'sources',
-                    class: 'calendar-filter colored',
-                    options: sources|map((source, key) => {
-                        label: source.pluralDisplayName,
+            <div class="field">
+              <fieldset class="checkbox-select">
+                {% for key, item in sourcesAndHeadings %}
+                  {% if item is instance of('boundstate\\eventful\\models\\EventSource') %}
+                    <div class="checkbox-select-item calendar-filter colored">
+                      {{ forms.checkbox({
+                        name: 'sources[]',
                         value: key,
-                        data: {
-                            color: source.color
-                        }
-                    })
-                })
-            }}
+                        label: item.pluralDisplayName,
+                        data: { color: item.color },
+                      }) }}
+                    </div>
+                  {% else %}
+                    <div class="heading">
+                      {% if item.heading is not empty %}
+                        <span>{{ item.heading }}</span>
+                      {% endif %}
+                    </div>
+                  {% endif %}
+                {% endfor %}
+              </fieldset>
+            </div>
 
             {% if showOrganizers %}
               <div class="heading">

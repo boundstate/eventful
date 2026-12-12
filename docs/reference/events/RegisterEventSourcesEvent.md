@@ -12,6 +12,11 @@ Event for customizing event sources.
 
 ### sources
 
+The sources, keyed by source.
+
+Add `['heading' => 'My heading']` items between them to group the sources that follow
+under a heading in the calendar's sidebar, like element index sources.
+
 ```php
-public array<string,EventSource> $sources
+public array<string|int,EventSource|array{heading: string}> $sources
 ```

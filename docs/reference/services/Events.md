@@ -45,6 +45,8 @@ public getTypes(): array
 
 ### getSources
 
+Returns the sources, keyed by source, without the headings registered between them.
+
 ```php
 public getSources(): array<string,EventSource>
 ```
@@ -52,6 +54,18 @@ public getSources(): array<string,EventSource>
 |            |                                                                                                                                     |     |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------- | --- |
 | **return** | <span class="code">array&lt;string,[EventSource](../models/EventSource.md '\\boundstate\\eventful\\models\\EventSource')&gt;</span> |     |
+
+### getSourcesAndHeadings
+
+Returns the sources, keyed by source, and the headings registered between them, in order.
+
+```php
+public getSourcesAndHeadings(): array<string|int,EventSource|array{heading: string}>
+```
+
+|            |                                                                                                                                                                  |     |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| **return** | <span class="code">array&lt;string\|int,[EventSource](../models/EventSource.md '\\boundstate\\eventful\\models\\EventSource')\|array{heading: string}&gt;</span> |     |
 
 ### findSourceByKey
 

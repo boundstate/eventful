@@ -55,9 +55,11 @@ class Events extends Component
     private ?array $_types = null;
 
     /**
-     * @var ?array<string, EventSource>
+     * The registered sources and headings, in order.
+     *
+     * @var ?array<string|int, EventSource|array{heading: string}>
      */
-    private ?array $_sources = null;
+    private ?array $_sourcesAndHeadings = null;
 
     /**
      * The iCalendar sequences updated in the current request,
@@ -95,11 +97,26 @@ class Events extends Component
     }
 
     /**
+     * Returns the sources, keyed by source, without the headings registered between them.
+     *
      * @return array<string, EventSource>
      */
     public function getSources(): array
     {
-        if (! $this->_sources) {
+        return array_filter(
+            $this->getSourcesAndHeadings(),
+            fn (EventSource|array $item): bool => $item instanceof EventSource,
+        );
+    }
+
+    /**
+     * Returns the sources, keyed by source, and the headings registered between them, in order.
+     *
+     * @return array<string|int, EventSource|array{heading: string}>
+     */
+    public function getSourcesAndHeadings(): array
+    {
+        if ($this->_sourcesAndHeadings === null) {
             $sources = [];
 
             $index = 0;
@@ -111,10 +128,10 @@ class Events extends Component
             $event = new RegisterEventSourcesEvent(['sources' => $sources]);
             $this->trigger(self::EVENT_REGISTER_SOURCES, $event);
 
-            $this->_sources = $event->sources;
+            $this->_sourcesAndHeadings = $event->sources;
         }
 
-        return $this->_sources;
+        return $this->_sourcesAndHeadings;
     }
 
     /**

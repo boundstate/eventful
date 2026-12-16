@@ -1,0 +1,79 @@
+name: Update Linear issue
+
+on:
+  issues:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  update-linear-issue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Update the synced Linear issue
+        env:
+          LINEAR_CLIENT_ID: ${{ secrets.LINEAR_CLIENT_ID }}
+          LINEAR_CLIENT_SECRET: ${{ secrets.LINEAR_CLIENT_SECRET }}
+          LINEAR_PROJECT_ID: ${{ vars.LINEAR_PROJECT_ID }}
+          LINEAR_ASSIGNEE_ID: ${{ vars.LINEAR_ASSIGNEE_ID }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+        run: |
+          set -euo pipefail
+          shopt -s inherit_errexit
+
+          # A client-credentials token acts as the Linear app rather than a user,
+          # so its changes notify the people they affect.
+          token_response=$(curl -sS https://api.linear.app/oauth/token \
+            -u "$LINEAR_CLIENT_ID:$LINEAR_CLIENT_SECRET" \
+            --data-urlencode grant_type=client_credentials \
+            --data-urlencode scope=read,write)
+          LINEAR_TOKEN=$(jq -r '.access_token // empty' <<<"$token_response" 2>/dev/null || true)
+          if [ -z "$LINEAR_TOKEN" ]; then
+            echo "::error::Couldn't get a Linear token: $token_response"
+            exit 1
+          fi
+          # GitHub only hides stored secrets in logs, so hide this token too.
+          echo "::add-mask::$LINEAR_TOKEN"
+
+          # Sends a GraphQL query with its variables (a JSON object) and prints the response.
+          # Linear can report errors with HTTP 200,
+          # so success means the body has data and no errors.
+          linear() {
+            local response
+            response=$(jq -n --arg q "$1" --argjson v "$2" '{query: $q, variables: $v}' |
+              curl -sS https://api.linear.app/graphql \
+                -H "Authorization: Bearer $LINEAR_TOKEN" \
+                -H "Content-Type: application/json" \
+                --data-binary @-)
+            if ! jq -e '.data and (.errors | not)' <<<"$response" >/dev/null 2>&1; then
+              echo "Linear API request failed: $response" >&2
+              return 1
+            fi
+            echo "$response"
+          }
+
+          # Linear's GitHub sync creates the Linear issue asynchronously,
+          # with the GitHub issue attached by URL,
+          # so poll until that attachment exists.
+          issue_id=""
+          for _ in {1..12}; do
+            sleep 10
+            issue_id=$(linear 'query($url: String!) { attachmentsForURL(url: $url) { nodes { issue { id } } } }' \
+              "$(jq -n --arg url "$ISSUE_URL" '{url: $url}')" |
+              jq -r '.data.attachmentsForURL.nodes[0].issue.id // empty')
+            if [ -n "$issue_id" ]; then break; fi
+          done
+
+          if [ -z "$issue_id" ]; then
+            echo "::error::No Linear issue is linked to $ISSUE_URL after 2 minutes"
+            exit 1
+          fi
+
+          # The fields to set, in Linear's IssueUpdateInput.
+          input=$(jq -n --arg project "$LINEAR_PROJECT_ID" --arg assignee "$LINEAR_ASSIGNEE_ID" \
+            '{projectId: $project, assigneeId: $assignee}')
+
+          linear 'mutation($id: String!, $input: IssueUpdateInput!) { issueUpdate(id: $id, input: $input) { issue { identifier } } }' \
+            "$(jq -n --arg id "$issue_id" --argjson input "$input" '{id: $id, input: $input}')" |
+            jq -r --argjson input "$input" '"Updated \(.data.issueUpdate.issue.identifier): \($input | keys | join(", "))"'

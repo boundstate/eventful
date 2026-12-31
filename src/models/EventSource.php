@@ -10,9 +10,9 @@ use craft\base\Model;
  */
 class EventSource extends Model
 {
-    public static function fromType(EventType $type, string $color): EventSource
+    public static function fromType(EventType $type, string $color): self
     {
-        return new EventSource([
+        return new self([
             'type' => $type,
             'displayName' => $type->displayName(),
             'pluralDisplayName' => $type->pluralDisplayName(),

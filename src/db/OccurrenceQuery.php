@@ -195,12 +195,12 @@ class OccurrenceQuery extends BaseObject implements QueryInterface
 
         // Only fetch elements with occurrences in range. Any other criteria for
         // the field is kept, unless it can't be combined with the range.
-        $criteria = $query->$handle;
+        $criteria = $query->{$handle};
         if (isset($criteria['inRange'])) {
             throw new InvalidConfigException("Occurrence queries set the `inRange` criteria for `$handle`. Use `from` and `to` instead.");
         }
         if ($criteria === null || is_array($criteria)) {
-            $query->$handle([...$criteria ?? [], 'inRange' => [$from, $to]]);
+            $query->{$handle}([...$criteria ?? [], 'inRange' => [$from, $to]]);
         }
 
         $events = [];

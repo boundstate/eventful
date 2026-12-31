@@ -23,7 +23,7 @@ class ProductEventType extends EventType
         foreach ($productTypes as $productType) {
             $dateField = Eventful::getInstance()->events->findDateField($productType);
             if ($dateField) {
-                $types["productType:$productType->handle"] = new ProductEventType([
+                $types["productType:$productType->handle"] = new self([
                     'dateFieldHandle' => $dateField->handle,
                     'productType' => $productType,
                 ]);

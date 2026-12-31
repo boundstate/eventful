@@ -45,11 +45,11 @@ public array $customQueryParams
 ### fromType
 
 ```php
-public static fromType(EventType $type, string $color): EventSource
+public static fromType(EventType $type, string $color): self
 ```
 
 |            |                                                                                                       |     |
 | ---------- | ----------------------------------------------------------------------------------------------------- | --- |
 | `$type`    | <span class="code">[EventType](../base/EventType.md '\\boundstate\\eventful\\base\\EventType')</span> |     |
 | `$color`   | <span class="code">string</span>                                                                      |     |
-| **return** | <span class="code">[EventSource](EventSource.md '\\boundstate\\eventful\\models\\EventSource')</span> |     |
+| **return** | <span class="code">self</span>                                                                        |     |

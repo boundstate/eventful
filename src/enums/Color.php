@@ -61,7 +61,7 @@ enum Color: string
      */
     private static function values(): array
     {
-        $cases = array_filter(Color::cases(), fn (Color $color): bool => ! $color->isDeprecated());
+        $cases = array_filter(self::cases(), fn (Color $color): bool => ! $color->isDeprecated());
 
         return array_column($cases, 'value');
     }

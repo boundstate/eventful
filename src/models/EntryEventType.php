@@ -27,7 +27,7 @@ class EntryEventType extends EventType
             foreach ($section->getEntryTypes() as $entryType) {
                 $dateField = Eventful::getInstance()->events->findDateField($entryType);
                 if ($dateField) {
-                    $types["entry:$section->handle:$entryType->handle"] = new EntryEventType([
+                    $types["entry:$section->handle:$entryType->handle"] = new self([
                         'dateFieldHandle' => $dateField->handle,
                         'section' => $section,
                         'entryType' => $entryType,

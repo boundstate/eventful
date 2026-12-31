@@ -1,4 +1,4 @@
-dateModified: 1796874773
+dateModified: 1798686118
 elementSources:
   craft\elements\Entry:
     -
@@ -59,7 +59,7 @@ plugins:
     edition: pro
     enabled: true
     licenseKey: NKFAJF2A2DWGUOM99HRWTX6F
-    schemaVersion: 5.7.0.0
+    schemaVersion: 5.7.0.2
   eventful:
     edition: standard
     enabled: true

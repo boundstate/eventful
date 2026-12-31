@@ -28,6 +28,8 @@ Criteria can be combined, e.g. `{ repeats: true, firstStart: '> now' }`.
 | `{ allDay: true }`                         | All day events                                    |
 | `{ allDay: false }`                        | Timed events                                      |
 
+To find elements with or without an event date, use `.eventDate(':notempty:')` or `.eventDate(':empty:')`.
+
 ## Events in a range
 
 Use the `inRange` query filter to find events that start in a range, or started before the range but are still in progress:

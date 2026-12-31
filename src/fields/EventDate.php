@@ -3,6 +3,7 @@
 namespace boundstate\eventful\fields;
 
 use boundstate\eventful\fields\conditions\EventDateFieldConditionRule;
+use boundstate\eventful\gql\types\EventDate as EventDateType;
 use boundstate\eventful\helpers\DateHelper;
 use boundstate\eventful\models\EventDate as EventDateModel;
 use boundstate\eventful\web\assets\CpEventDateAsset;
@@ -22,6 +23,7 @@ use craft\mcp\McpOutputContext;
 use DateTime;
 use DateTimeInterface;
 use DateTimeZone;
+use GraphQL\Type\Definition\Type;
 use yii\db\Expression;
 use yii\db\ExpressionInterface;
 use yii\db\Schema;
@@ -533,6 +535,11 @@ class EventDate extends Field implements InputSchemaFieldInterface, McpOutputFie
         }
 
         return new EventDateModel($value);
+    }
+
+    public function getContentGqlType(): Type|array
+    {
+        return EventDateType::getType();
     }
 
     public function getInputSchema(): array

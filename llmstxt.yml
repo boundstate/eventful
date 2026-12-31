@@ -23,5 +23,6 @@ plugins:
           - configuration.md
           - event-queries.md
           - event-sources.md
+          - graphql.md
           - triggered-events.md
           - twig-filters.md

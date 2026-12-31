@@ -226,6 +226,16 @@ public getSettingsHtml(): string
 | ---------- | -------------------------------- | --- |
 | **return** | <span class="code">string</span> |     |
 
+### getContentGqlType
+
+```php
+public getContentGqlType(): Type|array
+```
+
+|            |                                       |     |
+| ---------- | ------------------------------------- | --- |
+| **return** | <span class="code">Type\|array</span> |     |
+
 ### getInputSchema
 
 ```php

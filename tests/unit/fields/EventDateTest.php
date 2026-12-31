@@ -2,7 +2,13 @@
 
 use boundstate\eventful\fields\EventDate;
 use craft\base\ElementInterface;
+use craft\db\Connection;
 use craft\mcp\McpOutputContext;
+use GraphQL\Error\DebugFlag;
+use GraphQL\GraphQL;
+use GraphQL\Type\Definition\ObjectType;
+use GraphQL\Type\Definition\Type;
+use GraphQL\Type\Schema;
 use Mcp\Capability\Discovery\SchemaValidator;
 
 describe('settings', function () {
@@ -220,5 +226,61 @@ describe('MCP', function () {
 
         expect($validate($field->getInputSchema(), ['start' => '2027-01-04T09:30:00', 'timezone' => 'America/Toronto']))
             ->not->toBe([]);
+    });
+});
+
+describe('GraphQL query argument', function () {
+    // parsing params only checks the kind of database, without connecting to it
+    beforeEach(fn () => Craft::$app->set('db', new Connection(['driverName' => 'mysql'])));
+
+    /**
+     * Returns the query condition for a field argument, written as GraphQL.
+     */
+    function gqlArgumentCondition(string $argument): mixed
+    {
+        // the SQL of the start date needs a database
+        $field = new class extends EventDate
+        {
+            protected static function valueSql(array $instances, ?string $key = null): string
+            {
+                return 'start';
+            }
+        };
+        $field->handle = 'eventDate';
+
+        $condition = null;
+        $schema = new Schema(['query' => new ObjectType([
+            'name' => 'Query',
+            'fields' => ['entries' => [
+                'type' => Type::boolean(),
+                'args' => ['eventDate' => $field->getContentGqlQueryArgumentType()],
+                'resolve' => function ($source, array $arguments) use ($field, &$condition): bool {
+                    $params = [];
+                    $condition = $field::queryCondition([$field], $arguments['eventDate'], $params);
+
+                    return true;
+                },
+            ]],
+        ])]);
+
+        $result = GraphQL::executeQuery($schema, "{ entries(eventDate: $argument) }")->toArray(DebugFlag::RETHROW_INTERNAL_EXCEPTIONS);
+        expect($result)->toBe(['data' => ['entries' => true]]);
+
+        return $condition;
+    }
+
+    it('compares the start date', function () {
+        expect(gqlArgumentCondition('">= 2026-03-02T10:00:00-05:00"'))
+            ->toBe(['>=', 'start', '2026-03-02 15:00:00']);
+    });
+
+    it('combines conditions', function () {
+        expect(gqlArgumentCondition('["and", ">= 2026-03-01", "< 2026-04-01"]'))
+            ->toBe(['and', ['>=', 'start', '2026-03-01 00:00:00'], ['<', 'start', '2026-04-01 00:00:00']]);
+    });
+
+    it('checks whether there is a date', function () {
+        expect(gqlArgumentCondition('":empty:"'))->toBe(['start' => null])
+            ->and(gqlArgumentCondition('":notempty:"'))->toBe(['not', ['start' => null]]);
     });
 });

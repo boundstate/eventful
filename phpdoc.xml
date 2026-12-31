@@ -18,6 +18,7 @@
                 <path>src/Eventful.php</path>
                 <path>src/controllers/**/*</path>
                 <path>src/db/Table.php</path>
+                <path>src/gql/**/*</path>
                 <path>src/migrations/**/*</path>
                 <path>src/records/**/*</path>
                 <path>src/transformers/*</path>

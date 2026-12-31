@@ -4,6 +4,7 @@ use boundstate\eventful\tests\TestApplication;
 use craft\i18n\I18N;
 use craft\i18n\PhpMessageSource;
 use craft\services\Config;
+use craft\services\Gql;
 
 if (! defined('YII_ENABLE_ERROR_HANDLER')) {
     define('YII_ENABLE_ERROR_HANDLER', false);
@@ -41,6 +42,7 @@ uses()->beforeEach(function () {
                 'class' => Config::class,
                 'configDir' => __DIR__.'/_config',
             ],
+            'gql' => Gql::class,
             'i18n' => [
                 'class' => I18N::class,
                 'translations' => [

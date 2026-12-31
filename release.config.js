@@ -1,60 +1,12 @@
-// Craft shows the changelog in the Plugin Store and the Updates utility, and
-// styles GitHub alerts there. Updates that contain an alert are expanded.
-// https://craftcms.com/docs/5.x/extend/changelogs-and-updates.html
-
-// Craft requires version headings in the `## X.Y.Z - YYYY-MM-DD` format.
-const headerPartial = '## {{version}} - {{date}}';
-
-// A copy of the `conventional-changelog-conventionalcommits@9` template, with
-// breaking changes rendered as an alert instead of a `### ⚠ BREAKING CHANGES`
-// heading. The preset titles every note "BREAKING CHANGES", so there's only
-// ever one note group. Preset v10 replaces Handlebars with render functions, but needs
-// `conventional-changelog-writer@9`, which `@semantic-release/release-notes-generator`
-// only supports from v15 (in beta). A single breaking change isn't put in a list.
-const note = '{{#if commit.scope}}**{{commit.scope}}:** {{/if}}{{text}}';
-const mainTemplate = `{{> header}}
-{{#if noteGroups}}
-{{#each noteGroups}}
-
-> [!IMPORTANT]
-{{#if notes.[1]}}
-{{#each notes}}
-> * ${note}
-{{/each}}
-{{else}}
-{{#each notes}}
-> ${note}
-{{/each}}
-{{/if}}
-{{/each}}
-{{/if}}
-{{#each commitGroups}}
-
-{{#if title}}
-### {{title}}
-
-{{/if}}
-{{#each commits}}
-{{> commit root=@root}}
-{{/each}}
-{{/each}}
-{{> footer}}
-`;
-
 export default {
   branches: ['main'],
+  preset: 'conventionalcommits',
   plugins: [
-    [
-      '@semantic-release/commit-analyzer',
-      {
-        preset: 'conventionalcommits',
-      },
-    ],
+    '@semantic-release/commit-analyzer',
     [
       '@semantic-release/release-notes-generator',
       {
-        preset: 'conventionalcommits',
-        writerOpts: { headerPartial, mainTemplate },
+        writerOpts: { headerPartial, finalizeContext },
       },
     ],
     [
@@ -74,3 +26,30 @@ export default {
     '@semantic-release/github',
   ],
 };
+
+/**
+ * Formats version headings as `## X.Y.Z - YYYY-MM-DD`, which Craft requires.
+ */
+function headerPartial({ version, date }) {
+  return `## ${version} - ${date}`;
+}
+
+/**
+ * Shows breaking changes as an alert below the version heading, instead of the
+ * preset's `### ⚠ BREAKING CHANGES` section. Craft styles alerts in the Plugin
+ * Store and the Updates utility, and expands updates that contain one.
+ *
+ * @see https://craftcms.com/docs/5.x/extend/changelogs-and-updates.html
+ */
+function finalizeContext(context) {
+  const notes = context.noteGroups.flatMap((group) => group.notes);
+  if (!notes.length) return context;
+
+  const bullet = notes.length > 1 ? '* ' : '';
+  const lines = notes.map(({ commit, text }) =>
+    commit.scope ? `${bullet}**${commit.scope}:** ${text}` : `${bullet}${text}`,
+  );
+  const preamble = ['[!IMPORTANT]', ...lines].join('\n').replace(/^/gm, '> ');
+
+  return { ...context, noteGroups: [], preamble };
+}

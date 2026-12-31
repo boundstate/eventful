@@ -57,8 +57,7 @@ jobs:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           npx --yes \
-            --package semantic-release@25 \
-            --package @semantic-release/git@11 \
-            --package @semantic-release/changelog@7 \
-            --package conventional-changelog-conventionalcommits@9 \
+            --package semantic-release@26 \
+            --package @semantic-release/git@12 \
+            --package @semantic-release/changelog@8 \
             semantic-release

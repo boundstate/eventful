@@ -41,7 +41,7 @@ public mixed $from
 
 Occurrences starting at or before this date are returned.
 
-Required, since events can repeat forever, unless [`$onePerEvent`](#$oneperevent) is set and the occurrences
+Required, since events can repeat forever, unless [`$onePerEvent`](#oneperevent) is set and the occurrences
 are sorted in ascending order.
 
 ```php
@@ -160,7 +160,7 @@ public one(mixed $db = null): ?Occurrence
 
 Returns the number of occurrences, ignoring `limit` and `offset`.
 
-With [`$onePerEvent`](#$oneperevent), that's the number of events with an occurrence in the range.
+With [`$onePerEvent`](#oneperevent), that's the number of events with an occurrence in the range.
 
 ```php
 public count(mixed $q = '*', mixed $db = null): int

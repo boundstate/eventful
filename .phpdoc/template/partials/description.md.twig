@@ -23,5 +23,5 @@
 {%- endautoescape -%}
 
 {% macro inlineLinkTag(tag) %}
-  {{- '[`' ~ tag.link ~ '`](#' ~ tag.link|trim('()')|lower ~ ')' -}}
+  {{- '[`' ~ tag.link ~ '`](#' ~ tag.link|trim('$()')|lower ~ ')' -}}
 {% endmacro %}

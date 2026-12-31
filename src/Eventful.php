@@ -4,6 +4,10 @@ namespace boundstate\eventful;
 
 use boundstate\eventful\behaviors\OccurrencesBehavior;
 use boundstate\eventful\fields\EventDate as EventDateField;
+use boundstate\eventful\gql\queries\Occurrences as OccurrencesGqlQuery;
+use boundstate\eventful\gql\types\EventDate as EventDateType;
+use boundstate\eventful\gql\types\EventDateOccurrence;
+use boundstate\eventful\gql\types\Occurrence as OccurrenceType;
 use boundstate\eventful\models\Settings;
 use boundstate\eventful\services\Events;
 use boundstate\eventful\services\Exporter;
@@ -20,10 +24,13 @@ use craft\events\DefineBehaviorsEvent;
 use craft\events\DefineMenuItemsEvent;
 use craft\events\ModelEvent;
 use craft\events\RegisterComponentTypesEvent;
+use craft\events\RegisterGqlQueriesEvent;
+use craft\events\RegisterGqlTypesEvent;
 use craft\events\RegisterUrlRulesEvent;
 use craft\helpers\ElementHelper;
 use craft\helpers\UrlHelper;
 use craft\services\Fields;
+use craft\services\Gql;
 use craft\web\twig\variables\CraftVariable;
 use craft\web\UrlManager;
 use yii\base\Event;
@@ -131,6 +138,18 @@ class Eventful extends Plugin
             RegisterComponentTypesEvent $e,
         ): void {
             $e->types[] = EventDateField::class;
+        });
+
+        // GraphQL types (other than through a query, they're only loaded if registered)
+        Event::on(Gql::class, Gql::EVENT_REGISTER_GQL_TYPES, function (RegisterGqlTypesEvent $e): void {
+            $e->types[] = EventDateType::class;
+            $e->types[] = EventDateOccurrence::class;
+            $e->types[] = OccurrenceType::class;
+        });
+
+        // GraphQL queries
+        Event::on(Gql::class, Gql::EVENT_REGISTER_GQL_QUERIES, function (RegisterGqlQueriesEvent $e): void {
+            $e->queries = [...$e->queries, ...OccurrencesGqlQuery::getQueries()];
         });
 
         // Occurrence queries

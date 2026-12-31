@@ -9,6 +9,7 @@ use craft\commerce\elements\Product;
 use craft\commerce\models\ProductType;
 use craft\commerce\Plugin;
 use craft\elements\User;
+use craft\helpers\Gql as GqlHelper;
 use craft\helpers\UrlHelper;
 
 class ProductEventType extends EventType
@@ -75,6 +76,11 @@ class ProductEventType extends EventType
     public function canDelete(User $user): bool
     {
         return $this->hasProductTypePermission($user, 'delete');
+    }
+
+    public function canQueryWithGql(): bool
+    {
+        return GqlHelper::canSchema("productTypes.{$this->productType->uid}");
     }
 
     private function hasProductTypePermission(User $user, string $permission): bool

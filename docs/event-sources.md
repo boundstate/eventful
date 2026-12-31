@@ -18,3 +18,6 @@ To allow a custom [element type](https://craftcms.com/docs/5.x/extend/element-ty
 
 1. Subclass [`EventType`](reference/base/EventType.md)
 2. Use the [Register Source Types](triggered-events.md#register-types){ data-preview } event to register your custom class
+
+To include its events in the [`eventfulOccurrences`](graphql.md#querying-occurrences) GraphQL query, also override
+[`canQueryWithGql()`](reference/base/EventType.md#canquerywithgql){ data-preview } to check whether the active schema can query them.

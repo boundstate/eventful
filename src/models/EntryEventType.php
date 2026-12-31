@@ -8,6 +8,7 @@ use Craft;
 use craft\elements\db\EntryQuery;
 use craft\elements\Entry;
 use craft\elements\User;
+use craft\helpers\Gql as GqlHelper;
 use craft\helpers\UrlHelper;
 use craft\models\EntryType;
 use craft\models\Section;
@@ -87,6 +88,11 @@ class EntryEventType extends EventType
     public function canDelete(User $user): bool
     {
         return $this->hasEntryPermission($user, 'delete');
+    }
+
+    public function canQueryWithGql(): bool
+    {
+        return GqlHelper::canSchema("sections.{$this->section->uid}");
     }
 
     private function hasEntryPermission(User $user, string $permission): bool

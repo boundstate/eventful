@@ -4,6 +4,7 @@ use boundstate\eventful\tests\TestApplication;
 use craft\i18n\I18N;
 use craft\i18n\PhpMessageSource;
 use craft\services\Config;
+use craft\services\Elements;
 use craft\services\Gql;
 
 if (! defined('YII_ENABLE_ERROR_HANDLER')) {
@@ -74,6 +75,27 @@ function setSystemTimezone(string $timezone): void
 {
     Craft::$app->getConfig()->getGeneral()->timezone = $timezone;
     Craft::$app->setTimeZone($timezone);
+}
+
+/**
+ * Replaces Craft's elements service, which needs a database, with one that collects the cache expiry date.
+ */
+function fakeElements(): Elements
+{
+    $elements = new class extends Elements
+    {
+        public ?DateTime $expiryDate = null;
+
+        public function init(): void {}
+
+        public function setCacheExpiryDate(DateTime $expiryDate): void
+        {
+            $this->expiryDate = $expiryDate;
+        }
+    };
+    Craft::$app->set('elements', $elements);
+
+    return $elements;
 }
 
 /*

@@ -123,3 +123,13 @@ public canDelete(User $user): bool
 | ---------- | --------------------------------------------------------------------------------------------------------------------- | --- |
 | `$user`    | <span class="code">[User](https://docs.craftcms.com/api/v5/craft-elements-user.html '\\craft\\elements\\User')</span> |     |
 | **return** | <span class="code">bool</span>                                                                                        |     |
+
+### canQueryWithGql
+
+```php
+public canQueryWithGql(): bool
+```
+
+|            |                                |     |
+| ---------- | ------------------------------ | --- |
+| **return** | <span class="code">bool</span> |     |

@@ -6,6 +6,7 @@ use craft\i18n\Locale;
 use craft\services\Config;
 use craft\services\Elements;
 use craft\services\Gql;
+use craft\services\Sites;
 use yii\console\Application;
 
 /**
@@ -27,6 +28,11 @@ class TestApplication extends Application
     public function getGql(): Gql
     {
         return $this->get('gql');
+    }
+
+    public function getSites(): Sites
+    {
+        return $this->get('sites');
     }
 
     public function getFormattingLocale(): Locale

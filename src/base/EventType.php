@@ -71,4 +71,9 @@ abstract class EventType extends Model
     {
         return false;
     }
+
+    public function canQueryWithGql(): bool
+    {
+        return false;
+    }
 }

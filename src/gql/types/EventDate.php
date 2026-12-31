@@ -2,6 +2,8 @@
 
 namespace boundstate\eventful\gql\types;
 
+use boundstate\eventful\gql\OccurrenceArguments;
+use boundstate\eventful\gql\resolvers\Occurrences as OccurrencesResolver;
 use boundstate\eventful\helpers\DateHelper;
 use boundstate\eventful\models\EventDate as EventDateModel;
 use boundstate\eventful\models\Occurrence as OccurrenceModel;
@@ -11,11 +13,10 @@ use craft\gql\base\ObjectType;
 use craft\gql\base\SingularTypeInterface;
 use craft\gql\GqlEntityRegistry;
 use craft\gql\types\DateTime as DateTimeType;
-use craft\helpers\DateTimeHelper;
 use DateTime;
-use GraphQL\Error\UserError;
 use GraphQL\Type\Definition\ResolveInfo;
 use GraphQL\Type\Definition\Type;
+use WeakMap;
 
 /**
  * The GraphQL type for the value of an Event Date field.
@@ -23,10 +24,9 @@ use GraphQL\Type\Definition\Type;
 class EventDate extends ObjectType implements SingularTypeInterface
 {
     /**
-     * How far ahead occurrences can be queried, in years. Finding an occurrence generates all of those before it,
-     * so otherwise a single query for a distant date could take a long time.
+     * @var ?WeakMap<EventDateModel, array<string, OccurrenceModel[]>> Occurrences by event and arguments
      */
-    private const MAX_YEARS_AHEAD = 100;
+    private ?WeakMap $_occurrences = null;
 
     public static function getName(): string
     {
@@ -131,12 +131,15 @@ class EventDate extends ObjectType implements SingularTypeInterface
                     'from' => [
                         'name' => 'from',
                         'type' => Type::string(),
-                        'description' => 'Only return occurrences starting at or after this date. Defaults to the first occurrence. In the system time zone unless it has a UTC offset.',
+                        'description' => sprintf(
+                            'Only return occurrences starting at or after this date, up to %d years from now. Defaults to the first occurrence. Accepts `now`, a date (`YYYY-MM-DD`), or an ISO 8601 date and time, which is in the system time zone unless it has a UTC offset.',
+                            OccurrenceArguments::MAX_YEARS_AHEAD,
+                        ),
                     ],
                     'to' => [
                         'name' => 'to',
                         'type' => Type::string(),
-                        'description' => 'Only return occurrences starting at or before this date (or on it, if it has no time). In the system time zone unless it has a UTC offset.',
+                        'description' => 'Only return occurrences starting at or before this date (or on that day, if it has no time). Accepts the same formats as `from`.',
                     ],
                     'includeInProgress' => [
                         ...$includeInProgress,
@@ -208,45 +211,33 @@ class EventDate extends ObjectType implements SingularTypeInterface
      */
     private function resolveOccurrences(EventDateModel $date, array $arguments): array
     {
-        $limit = $arguments['limit'] ?? ArrayTransformer::DEFAULT_LIMIT;
-        if ($limit < 1) {
-            throw new UserError('`limit` must be at least 1.');
-        }
+        // the `eventfulOccurrences` query can return the same event many times
+        $this->_occurrences ??= new WeakMap;
+        $this->_occurrences[$date] ??= [];
+        $key = json_encode($arguments);
 
-        $from = $this->parseDate($arguments, 'from') ?? $date->getFirstStartDate();
-        $to = $this->parseDate($arguments, 'to');
-        // a date without a time includes that whole day
-        if ($to instanceof DateTime && preg_match('/^\d{4}-\d{2}-\d{2}$/', trim($arguments['to']))) {
-            $to->setTime(23, 59, 59);
-        }
-        if (isset($arguments['from']) && $from > new DateTime(sprintf('+%d years', self::MAX_YEARS_AHEAD))) {
-            throw new UserError(sprintf('`from` can’t be more than %d years from now.', self::MAX_YEARS_AHEAD));
-        }
+        return $this->_occurrences[$date][$key] ??= $this->findOccurrences($date, $arguments);
+    }
+
+    /**
+     * @return OccurrenceModel[]
+     */
+    private function findOccurrences(EventDateModel $date, array $arguments): array
+    {
+        $limit = OccurrenceArguments::limit($arguments);
+        $from = OccurrenceArguments::from($arguments) ?? $date->getFirstStartDate();
+        $to = OccurrenceArguments::to($arguments);
         if (! $from instanceof DateTime) {
             return [];
         }
 
-        return $date->getOccurrencesInRange(
-            $from,
-            $to,
-            $arguments['includeInProgress'] ?? false,
-            // GraphQL APIs can be public, so don't let a long range generate any number of occurrences
-            min($limit, ArrayTransformer::DEFAULT_LIMIT),
-        )->toArray();
-    }
+        $includeInProgress = $arguments['includeInProgress'] ?? false;
+        $occurrences = $date->getOccurrencesInRange($from, $to, $includeInProgress, $limit)->toArray();
 
-    private function parseDate(array $arguments, string $name): ?DateTime
-    {
-        if (! isset($arguments[$name])) {
-            return null;
+        if (OccurrenceArguments::isNow($arguments, 'from')) {
+            OccurrencesResolver::expireCache($occurrences, $includeInProgress);
         }
 
-        // like Craft's date params, dates without a time zone are in the system time zone
-        $date = DateTimeHelper::toDateTime($arguments[$name], true);
-        if (! $date) {
-            throw new UserError("`$name` must be a valid date.");
-        }
-
-        return $date;
+        return $occurrences;
     }
 }

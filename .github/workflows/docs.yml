@@ -3,29 +3,33 @@ on:
   push:
     branches:
       - main
+  # Only builds the docs, to check that they still build
+  # (e.g. when Dependabot updates requirements.txt)
+  pull_request:
+    paths:
+      - .github/workflows/docs.yml
+      - docs/**
+      - llmstxt.yml
+      - requirements.txt
+      - zensical.toml
   workflow_dispatch:
 
 concurrency:
-  group: pages
+  # Pull requests get their own group, so they don't cancel a deploy
+  group: ${{ github.event_name == 'pull_request' && format('docs-{0}', github.ref) || 'pages' }}
   cancel-in-progress: true
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
-  deploy:
+  build:
     # Only deploy released docs (the release commit includes the new changelog).
     # Not triggered by the `release` event, because the `github-pages`
     # environment only allows deploying from `main`, not from tags.
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'chore(release):')
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    if: github.event_name != 'push' || startsWith(github.event.head_commit.message, 'chore(release):')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -34,8 +38,22 @@ jobs:
       - run: zensical build --clean
       # Adds llms.txt, llms-full.txt and a Markdown copy of each page for AI tools.
       - run: llmstxt-standalone build --config llmstxt.yml
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         id: deployment

@@ -43,6 +43,8 @@ See the `EventfulEventDate` type in the GraphiQL IDE (**GraphQL** → **GraphiQL
     All day events last from midnight to 23:59:59 in the system time zone. Display only their dates,
     without converting them to another time zone, or they could appear on the wrong day.
 
+Mutations can't set event dates yet, only clear them with `null`.
+
 ## Querying occurrences
 
 To list the occurrences of all your events sorted together (e.g. for a calendar), use the `eventfulOccurrences` query:

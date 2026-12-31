@@ -236,6 +236,16 @@ public getContentGqlType(): Type|array
 | ---------- | ------------------------------------- | --- |
 | **return** | <span class="code">Type\|array</span> |     |
 
+### getContentGqlMutationArgumentType
+
+```php
+public getContentGqlMutationArgumentType(): Type|array
+```
+
+|            |                                       |     |
+| ---------- | ------------------------------------- | --- |
+| **return** | <span class="code">Type\|array</span> |     |
+
 ### getInputSchema
 
 ```php

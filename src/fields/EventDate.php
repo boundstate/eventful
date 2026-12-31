@@ -4,6 +4,7 @@ namespace boundstate\eventful\fields;
 
 use boundstate\eventful\fields\conditions\EventDateFieldConditionRule;
 use boundstate\eventful\gql\types\EventDate as EventDateType;
+use boundstate\eventful\gql\types\EventDateInput;
 use boundstate\eventful\helpers\DateHelper;
 use boundstate\eventful\models\EventDate as EventDateModel;
 use boundstate\eventful\web\assets\CpEventDateAsset;
@@ -540,6 +541,15 @@ class EventDate extends Field implements InputSchemaFieldInterface, McpOutputFie
     public function getContentGqlType(): Type|array
     {
         return EventDateType::getType();
+    }
+
+    public function getContentGqlMutationArgumentType(): Type|array
+    {
+        return [
+            'name' => $this->handle,
+            'type' => EventDateInput::getType(),
+            'description' => $this->instructions,
+        ];
     }
 
     public function getInputSchema(): array

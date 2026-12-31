@@ -6,6 +6,7 @@ use boundstate\eventful\behaviors\OccurrencesBehavior;
 use boundstate\eventful\fields\EventDate as EventDateField;
 use boundstate\eventful\gql\queries\Occurrences as OccurrencesGqlQuery;
 use boundstate\eventful\gql\types\EventDate as EventDateType;
+use boundstate\eventful\gql\types\EventDateInput;
 use boundstate\eventful\gql\types\EventDateOccurrence;
 use boundstate\eventful\gql\types\Occurrence as OccurrenceType;
 use boundstate\eventful\models\Settings;
@@ -143,6 +144,7 @@ class Eventful extends Plugin
         // GraphQL types (other than through a query, they're only loaded if registered)
         Event::on(Gql::class, Gql::EVENT_REGISTER_GQL_TYPES, function (RegisterGqlTypesEvent $e): void {
             $e->types[] = EventDateType::class;
+            $e->types[] = EventDateInput::class;
             $e->types[] = EventDateOccurrence::class;
             $e->types[] = OccurrenceType::class;
         });

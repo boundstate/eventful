@@ -1,4 +1,11 @@
 #!/bin/bash
 # Description: Run Zensical commands inside the virtual environment
 # Usage: ddev zensical new .  OR  ddev zensical build
-.venv/bin/zensical "$@"
+
+args=("$@")
+if [ "$1" = serve ]; then
+  # Zensical refuses requests for other hostnames, unless they're given
+  args+=(--external-origin "http://${DDEV_HOSTNAME%%,*}:8000")
+fi
+
+.venv/bin/zensical "${args[@]}"

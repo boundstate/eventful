@@ -12,7 +12,7 @@
     "php": ">=8.2",
     "ext-zip": "*",
     "craftcms/cms": "^5.12.1",
-    "sabre/vobject": "^4.5",
+    "sabre/vobject": "^4.5 || ^5.0",
     "simshaun/recurr": "^5.0",
     "soundasleep/html2text": "^2.1"
   },

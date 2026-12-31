@@ -17,7 +17,9 @@ on:
 concurrency:
   # Pull requests get their own group, so they don't cancel a deploy
   group: ${{ github.event_name == 'pull_request' && format('docs-{0}', github.ref) || 'pages' }}
-  cancel-in-progress: true
+  # Only cancel on pull requests,
+  # so a push to main right after a release doesn't cancel its deploy
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read

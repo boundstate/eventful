@@ -5,6 +5,7 @@ use boundstate\eventful\models\EventDate;
 use boundstate\eventful\models\Occurrence;
 use Recurr\Rule;
 use Recurr\Transformer\Constraint\BetweenConstraint;
+use yii\base\InvalidArgumentException;
 
 /**
  * Mondays & Wednesdays, 10-11AM (Toronto), starting Monday, March 2, 2026.
@@ -745,6 +746,49 @@ describe('getOccurrencesInRange', function () {
         'starts when the range ends, including in progress' => ['13:00', true, true],
         'after, including in progress' => ['14:00', true, false],
     ]);
+
+    it('returns occurrences up to the limit', function (?string $end, bool $includeInProgress, array $expected) {
+        $occurrences = dailyEventDate(['ends' => null, 'count' => null, 'allowNeverEnding' => true])->getOccurrencesInRange(
+            new DateTime('2026-03-03 11:00', new DateTimeZone('UTC')),
+            $end ? new DateTime($end, new DateTimeZone('UTC')) : null,
+            $includeInProgress,
+            2,
+        );
+
+        expect(startsOf($occurrences))->toBe($expected);
+    })->with([
+        'no end' => [null, false, ['2026-03-04 10:00', '2026-03-05 10:00']],
+        'no end, including in progress' => [null, true, ['2026-03-03 10:00', '2026-03-04 10:00']],
+        'more in the range' => ['2026-03-10 10:00', false, ['2026-03-04 10:00', '2026-03-05 10:00']],
+        'fewer in the range' => ['2026-03-04 10:00', false, ['2026-03-04 10:00']],
+    ]);
+
+    it('does not count an occurrence that ends when the range starts toward the limit', function () {
+        $occurrences = dailyEventDate()->getOccurrencesInRange(
+            new DateTime('2026-03-03 12:00', new DateTimeZone('UTC')),
+            null,
+            true,
+            2,
+        );
+
+        expect(startsOf($occurrences))->toBe(['2026-03-04 10:00', '2026-03-05 10:00']);
+    });
+
+    it('returns every remaining occurrence without an end or limit, if the event ends', function () {
+        $occurrences = dailyEventDate(['count' => 1000])->getOccurrencesInRange(
+            new DateTime('2026-03-02 00:00', new DateTimeZone('UTC')),
+            null,
+        );
+
+        expect($occurrences)->toHaveCount(999);
+    });
+
+    it('requires an end or limit if the event repeats forever', function () {
+        dailyEventDate(['ends' => null, 'count' => null, 'allowNeverEnding' => true])->getOccurrencesInRange(
+            new DateTime('2026-03-02 00:00', new DateTimeZone('UTC')),
+            null,
+        );
+    })->throws(InvalidArgumentException::class);
 });
 
 describe('isPast', function () {

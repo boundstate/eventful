@@ -440,36 +440,47 @@ class EventDate extends Model
      * Returns the occurrences that start in the range (inclusive), or with `$includeInProgress`,
      * also those that started before the range and end after its start.
      *
+     * The range can be left open (`$end` null), but then an event that repeats forever needs a `$limit`.
+     *
+     * @param  ?int  $limit  the most occurrences to return, or null for all of them
      * @return RecurrenceCollection<array-key, Occurrence>
      */
     public function getOccurrencesInRange(
         DateTimeInterface $start,
-        DateTimeInterface $end,
+        ?DateTimeInterface $end,
         bool $includeInProgress = false,
+        ?int $limit = null,
     ): RecurrenceCollection {
         if (! $this->start instanceof DateTime) {
             return new RecurrenceCollection;
         }
 
         $start = DateTimeImmutable::createFromInterface($start);
-        $end = DateTimeImmutable::createFromInterface($end);
+        $end = $end instanceof DateTimeInterface ? DateTimeImmutable::createFromInterface($end) : null;
 
         if ($this->rule) {
-            // the range stops the rule, so return every occurrence in it, not just the default limit
+            $constraintStart = $this->getRangeConstraintStart($start, $includeInProgress);
+
             $occurrences = $this->toOccurrences(ArrayTransformer::getRecurrences(
                 $this->rule,
-                null,
-                new BetweenConstraint($this->getRangeConstraintStart($start, $includeInProgress), $end, true),
+                // the constraint can let through an occurrence that ends exactly when the range starts,
+                // but every occurrence has the same duration, so there's at most one to leave out
+                $limit === null ? null : $limit + 1,
+                $end instanceof DateTimeImmutable
+                    ? new BetweenConstraint($constraintStart, $end, true)
+                    : new AfterConstraint($constraintStart, true),
             ));
         } else {
             // event does not repeat
             $occurrences = $this->getOccurrences();
         }
 
-        return new RecurrenceCollection(array_values(array_filter(
+        $inRange = array_filter(
             $occurrences->toArray(),
             fn (Occurrence $occurrence): bool => $this->isInRange($occurrence, $start, $end, $includeInProgress),
-        )));
+        );
+
+        return new RecurrenceCollection(array_slice(array_values($inRange), 0, $limit));
     }
 
     /**
@@ -481,33 +492,7 @@ class EventDate extends Model
         ?DateTimeInterface $end = null,
         bool $includeInProgress = false,
     ): ?Occurrence {
-        if (! $this->start instanceof DateTime) {
-            return null;
-        }
-
-        $start = DateTimeImmutable::createFromInterface($start);
-        $end = $end instanceof DateTimeInterface ? DateTimeImmutable::createFromInterface($end) : null;
-
-        if ($this->rule) {
-            // the constraint can let through an occurrence that ends exactly when the range starts,
-            // but every occurrence has the same duration, so the one after it is then in the range
-            $occurrences = $this->toOccurrences(ArrayTransformer::getRecurrences(
-                $this->rule,
-                2,
-                new AfterConstraint($this->getRangeConstraintStart($start, $includeInProgress), true),
-            ));
-        } else {
-            // event does not repeat
-            $occurrences = $this->getOccurrences();
-        }
-
-        foreach ($occurrences as $occurrence) {
-            if ($this->isInRange($occurrence, $start, $end, $includeInProgress)) {
-                return $occurrence;
-            }
-        }
-
-        return null;
+        return $this->getOccurrencesInRange($start, $end, $includeInProgress, 1)->first() ?: null;
     }
 
     /**

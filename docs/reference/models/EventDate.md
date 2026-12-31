@@ -253,16 +253,19 @@ public getNextOccurrence(bool $includeInProgress = false): ?Occurrence
 Returns the occurrences that start in the range (inclusive), or with `$includeInProgress`,
 also those that started before the range and end after its start.
 
+The range can be left open (`$end` null), but then an event that repeats forever needs a `$limit`.
+
 ```php
-public getOccurrencesInRange(DateTimeInterface $start, DateTimeInterface $end, bool $includeInProgress = false): \Recurr\RecurrenceCollection<array-key,Occurrence>
+public getOccurrencesInRange(DateTimeInterface $start, ?DateTimeInterface $end, bool $includeInProgress = false, ?int $limit = null): \Recurr\RecurrenceCollection<array-key,Occurrence>
 ```
 
-|                      |                                                                                                                                                  |     |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --- |
-| `$start`             | <span class="code">DateTimeInterface</span>                                                                                                      |     |
-| `$end`               | <span class="code">DateTimeInterface</span>                                                                                                      |     |
-| `$includeInProgress` | <span class="code">bool</span>                                                                                                                   |     |
-| **return**           | <span class="code">\Recurr\RecurrenceCollection&lt;array-key,[Occurrence](Occurrence.md '\\boundstate\\eventful\\models\\Occurrence')&gt;</span> |     |
+|                      |                                                                                                                                                  |                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| `$start`             | <span class="code">DateTimeInterface</span>                                                                                                      |                                                         |
+| `$end`               | <span class="code">?DateTimeInterface</span>                                                                                                     |                                                         |
+| `$includeInProgress` | <span class="code">bool</span>                                                                                                                   |                                                         |
+| `$limit`             | <span class="code">?int</span>                                                                                                                   | the most occurrences to return, or null for all of them |
+| **return**           | <span class="code">\Recurr\RecurrenceCollection&lt;array-key,[Occurrence](Occurrence.md '\\boundstate\\eventful\\models\\Occurrence')&gt;</span> |                                                         |
 
 ### getFirstOccurrenceInRange
 

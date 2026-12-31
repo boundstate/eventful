@@ -37,7 +37,8 @@ jobs:
         with:
           python-version: 3.x
       - run: pip install -r requirements.txt
-      - run: zensical build --clean
+      # Strict mode fails the build on warnings, such as links to missing anchors
+      - run: zensical build --clean --strict
       # Adds llms.txt, llms-full.txt and a Markdown copy of each page for AI tools.
       - run: llmstxt-standalone build --config llmstxt.yml
       - if: github.event_name != 'pull_request'

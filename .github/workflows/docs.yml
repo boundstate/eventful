@@ -3,8 +3,8 @@ on:
   push:
     branches:
       - main
-  # Only builds the docs, to check that they still build
-  # (e.g. when Dependabot updates requirements.txt)
+  # Pull requests and pushes that aren't releases only build the docs,
+  # to check that they still build (e.g. when Dependabot updates requirements.txt)
   pull_request:
     paths:
       - .github/workflows/docs.yml
@@ -14,22 +14,11 @@ on:
       - zensical.toml
   workflow_dispatch:
 
-concurrency:
-  # Pull requests get their own group, so they don't cancel a deploy
-  group: ${{ github.event_name == 'pull_request' && format('docs-{0}', github.ref) || 'pages' }}
-  # Only cancel on pull requests,
-  # so a push to main right after a release doesn't cancel its deploy
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 permissions:
   contents: read
 
 jobs:
   build:
-    # Only deploy released docs (the release commit includes the new changelog).
-    # Not triggered by the `release` event, because the `github-pages`
-    # environment only allows deploying from `main`, not from tags.
-    if: github.event_name != 'push' || startsWith(github.event.head_commit.message, 'chore(release):')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,14 +30,22 @@ jobs:
       - run: zensical build --clean --strict
       # Adds llms.txt, llms-full.txt and a Markdown copy of each page for AI tools.
       - run: llmstxt-standalone build --config llmstxt.yml
-      - if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site
 
   deploy:
     needs: build
-    if: github.event_name != 'pull_request'
+    # Only deploy released docs (the release commit includes the new changelog).
+    # Not triggered by the `release` event, because the `github-pages` environment
+    # only allows deploying from `main`, not from tags.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'chore(release):'))
+    # Only for this job, so builds that don't deploy can't hold up or replace a deploy
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write

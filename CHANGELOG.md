@@ -1,5 +1,20 @@
 # Release notes
 
+## 2.4.0 - 2026-12-31
+
+### Features
+
+* add `eventfulOccurrences` GraphQL query ([05e29fc](https://github.com/boundstate/eventful/commit/05e29fc129b6cf967b616f2eade9b3539a7efb60))
+* allow registering headings between sources with EVENT_REGISTER_SOURCES ([3e3a2ee](https://github.com/boundstate/eventful/commit/3e3a2eefaa0910d683bb77400b2472c40372099b))
+* return event dates as objects in GraphQL, instead of strings ([89f04dd](https://github.com/boundstate/eventful/commit/89f04dd8b9a9d09563c00af3b6801a8b5f331ec1))
+* support open end and limit in `getOccurrencesInRange()` ([304f076](https://github.com/boundstate/eventful/commit/304f076e40e66d23587a1b592063c525ccda8315))
+* support sabre/vobject 5 ([74b8f2a](https://github.com/boundstate/eventful/commit/74b8f2acc6a9392894de4e41d9be12632054ed76))
+
+### Bug Fixes
+
+* return error when setting event dates with GraphQL mutations ([b5d1d71](https://github.com/boundstate/eventful/commit/b5d1d71580096d1f56e7d49726d93d1b5e0871d5))
+* use element record for metadata's element relation ([a3c64d8](https://github.com/boundstate/eventful/commit/a3c64d8e652c45dec4266593b040e126ff8ad1a9))
+
 ## 2.3.0 - 2026-12-10
 ### Features
 

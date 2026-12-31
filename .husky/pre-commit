@@ -1,4 +1,6 @@
 ddev exec composer phpdoc
+# Unlike `ddev composer`, `ddev exec` doesn't sync files back to the host
+ddev mutagen sync
 git add docs/reference
 ddev npx lint-staged
 ddev exec composer phpstan

@@ -1,3 +1,4 @@
-ddev composer run phpdoc && git add docs/reference
+ddev exec composer phpdoc
+git add docs/reference
 ddev npx lint-staged
-ddev composer run phpstan
+ddev exec composer phpstan

@@ -5,6 +5,7 @@
 The dev environment runs in DDEV (`.ddev/config.yaml`). Run PHP, Composer, Node.js/npm, Python, etc. inside the container, not on the host.
 
 - Use `ddev exec <command>`, e.g. `ddev exec vendor/bin/phpunit`, or the shortcuts `ddev composer`, `ddev npm` and `ddev craft`.
+- Run Composer scripts that check something with `ddev exec composer <script>` (e.g. `phpstan`, `rector`, `test`), not `ddev composer <script>`. Without an interactive terminal, `ddev composer` only prints stderr when a command fails, which hides the findings. Keep using `ddev composer` to manage packages.
 - The Python virtualenv for the docs is created in the container at `.venv` by a `post-start` hook, so use `ddev exec .venv/bin/<command>`.
 
 ## Translations

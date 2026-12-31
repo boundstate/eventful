@@ -4,7 +4,7 @@
 
 ## Requirements
 
-This plugin requires Craft CMS 5.10.0 or later, and PHP 8.2 or later.
+This plugin requires Craft CMS 5.12.1 or later, and PHP 8.2 or later.
 
 ## Installation
 
@@ -33,7 +33,7 @@ ddev craft plugin/install eventful
 
 ## Configuration
 
-This plugin builds its configuration from [Project config](https://craftcms.com/docs/5.x/system/project-config.html), managed via the **Eventul** &rarr; **Settings** screen in Craft’s control panel.
+This plugin builds its configuration from [Project config](https://craftcms.com/docs/5.x/system/project-config.html), managed via the **Eventful** &rarr; **Settings** screen in Craft’s control panel.
 
 ## Development
 

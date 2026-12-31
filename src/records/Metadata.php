@@ -3,8 +3,8 @@
 namespace boundstate\eventful\records;
 
 use boundstate\eventful\db\Table;
-use craft\base\Element;
 use craft\db\ActiveRecord;
+use craft\records\Element;
 use yii\db\ActiveQueryInterface;
 
 /**
